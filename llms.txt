@@ -6,14 +6,12 @@ The portfolio is a single page. Sections expand and collapse, and each link belo
 
 ## Writing samples
 
-- [API Documentation](https://lod-osh.github.io/#doms-api): API Basics for beginners, plus REST API documentation for a fictional Doctor's 
-Office Management System (DOMS).
+- [API Documentation](https://lod-osh.github.io/#doms-api): API Basics for beginners, plus REST API documentation for a fictional Doctor's Office Management System (DOMS).
 - [API Basics](https://lod-osh.github.io/#api-basics): Introductory explanations of HTTP methods, status codes, JSON, parameters, GUIDs, and related concepts.
 - [DOMS API Documentation](https://lod-osh.github.io/#doms): 22 endpoints covering patients, medications, check-ins, vital signs, schedules, appointments, and employees. All data is fictional.
 - [Software Documentation](https://lod-osh.github.io/#software-documentation): Single-source authoring with MadCap Flare.
 
 ## Contact
 
-- [LinkedIn](https://www.linkedin.com
-/in/derek-carttar-0bb67237)
+- [LinkedIn](https://www.linkedin.com/in/derek-carttar-0bb67237)
 - Email: dbcarttar@gmail.com
