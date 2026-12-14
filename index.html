@@ -101,6 +101,19 @@
     .btn { width: 100%; text-align: center; }
     nav .links { gap: 8px 10px; }
   }
+
+  /* Wider content column on desktop */
+  .wrap { max-width: 1280px; }
+  /* API documentation sample (DOMS) */
+  .flare-notes pre { background: rgba(255,255,255,0.06); border: 1px solid rgba(250,248,245,0.15); border-radius: 6px; padding: 12px 14px; overflow-x: auto; margin: 10px 0; }
+  .flare-notes pre code { background: none; padding: 0; word-break: normal; white-space: pre; font-size: clamp(13px, 2vw, 14.5px); line-height: 1.5; }
+  .flare-notes .ex code { word-break: break-all; }
+  .flare-notes .api-label { font-weight: 700; margin: 14px 0 4px; }
+  .flare-notes .api-field { margin: 4px 0 4px 16px; }
+  .flare-notes .api-note { border-left: 4px solid var(--accent); background: rgba(255,255,255,0.05); padding: 8px 14px; border-radius: 0 6px 6px 0; }
+  .flare-notes .m { display: inline-block; font: 700 11px/1 ui-monospace, Consolas, monospace; padding: 4px 6px; border-radius: 4px; color: #0F172A; margin-right: 8px; vertical-align: middle; letter-spacing: 0.02em; }
+  .flare-notes .m.get { background: #4ADE80; } .flare-notes .m.put { background: #FBBF24; } .flare-notes .m.post { background: #60A5FA; }
+  .flare-notes .m.patch { background: #C4B5FD; } .flare-notes .m.delete { background: #F87171; }
 </style>
 </head>
 <body>
@@ -199,12 +212,585 @@
       <summary>Writing Samples</summary>
       <div class="dd-body">
         <div class="dd-group">
-          <details class="dd">
+          <details class="dd" id="doms-api">
+            <summary>API Documentation</summary>
+            <div class="dd-body">
+    <div class="dd-group">
+<details class="dd dd-t3" id="api-basics">
+<summary>API Basics</summary>
+<div class="dd-body">
+<p>An Application Programming Interface (API) lets one piece of software interact with another piece of software. Most APIs are web APIs, which send a request via the internet to a web address. The request uses a set of rules called Hypertext Transfer Protocol (HTTP), which governs the way servers and browsers send and receive information. Requests are made to view, add, edit, or remove information using one or more different request types. For HTTP, these request types are called methods, and they are as follows:</p>
+<ul><li><code>GET</code>: Retrieves information from the address you give. It does not make any changes.</li><li><code>PUT</code>: You name the address, and the value you provide will overwrite the current value at that address.</li><li><code>POST</code>: Creates a new item or triggers an event.</li><li><code>PATCH</code>: Changes only the information you send. Information you don't mention is unaffected.</li><li><code>DELETE</code>: Deletes specific information.</li><li><code>HEAD</code>: Like GET, but retrieves only header information.</li><li><code>OPTIONS</code>: Asks which methods an address supports.</li></ul>
+<p>Of these, GET, PUT, POST, and DELETE are the most common.</p>
+<details class="dd dd-sub" id="basics-request-and-response">
+<summary>Request and Response</summary>
+<div class="dd-body">
+<p>All methods follow the request - response model. The client sends a request, and the server sends back a response. Information that isn't included in the header or address can be found in the request body and response body (both of which are also referred to as the JSON payload).</p>
+<p>The header is extra information about the request or response, like the type of data being sent.</p>
+<p>JSON (JavaScript Object Notation) is a plain-text format that organizes information as field names and values. Together, the field name and its value are referred to as a field. The field name and its value are separated by a colon (for example, "firstName": "Mark"). The request and response bodies in this document are written in JSON.</p>
+<p>Each request receives a response, but not every response has a body. For example, DELETE usually returns 204 No Content. Only PUT, POST, and PATCH send a request body, which contains the information sent from the client to the server. The response body for a POST request is usually shorter than the response body for a GET request, and the opposite is usually true for their request bodies.</p>
+<p>For example, the request body for <a href="#ep-post-new-patient">POST New Patient</a> contains the patient's name and address, date of birth, contact information, emergency contact, and insurance information. Its response only includes the new patientId and createdDate. In contrast, there is no request body for <a href="#ep-get-patient">GET Patient</a> at all - the only needed value is patient-id, which is a <a href="#basics-path-and-query-parameters">path parameter</a>. The response body for GET Patient contains all the information that was provided in the POST New Patient request body, plus the patientId, the createdDate, and the patientStatus (active).</p>
+</div>
+</details>
+<details class="dd dd-sub" id="basics-formats-and-standards">
+<summary>Formats and Standards</summary>
+<div class="dd-body">
+<p>While there is no universal naming convention, three styles are commonly used for the field names passed back and forth within the payloads:</p>
+<ul><li>camelCase (ex. firstName, patientId)</li><li>snake_case (ex. first_name, patient_id)</li><li>PascalCase (ex. FirstName, PatientId)</li></ul>
+<p>Within the address itself, kebab-case is usually used (ex. first-name, patient-id).</p>
+<p>HTTP headers conventionally use Train-Case (ex. Content-Type), even though header names are case-insensitive.</p>
+<p>In the following examples, the same identifier will be written as patientId when it appears in the payload, and patient-id when it appears in the address itself.</p>
+</div>
+</details>
+<details class="dd dd-sub" id="basics-data-types">
+<summary>Data Types</summary>
+<div class="dd-body">
+<p>JSON uses six data types:</p>
+<ul><li>Strings are text in double quotes. Phone numbers, IDs, dates and timestamps are strings because you don't calculate with them.</li><li>Numbers have no quotes, such as 185 or 185.5.</li><li>Booleans can only be true or false, and do not use quotes.</li><li>Null means there is no value, which is different from leaving a field out. For instance, if a patient has no middle initial, you can include "middleInitial": null in the body of a <a href="#ep-post-new-patient">POST New Patient</a> request instead of leaving the field out.</li><li>Objects are groups of fields within curly braces ({ }). A single patient’s information, for example, is one object. In an object, each value has a name. Example:<pre><code>{"firstName": "Mark"}</code></pre></li><li>Arrays are lists of values, like strings or objects, inside square brackets ([ ]). In an array, the values are ordered, but not named. In the following example, phoneNumbers is an array that contains two values.<pre><code>{"firstName": "Mark", "phoneNumbers": ["5558675309", "5558675310"]}</code></pre></li></ul>
+<p class="api-note">NOTE: Just as arrays can be contained within objects, objects can be contained within arrays. In the following example, patients is an array that contains two objects, one for each individual patient.</p>
+<pre><code>{"patients": [{"firstName": "Mark"}, {"firstName": "Dana"}]}</code></pre>
+</div>
+</details>
+<details class="dd dd-sub" id="basics-field-descriptions">
+<summary>Field Descriptions</summary>
+<div class="dd-body">
+<p>In the <a href="#doms">endpoint documentation</a> below, (optional) means the field can be left out of the request or response, and a description such as (10 digits) tells you the format the value must follow.</p>
+</div>
+</details>
+<details class="dd dd-sub" id="basics-timestamps">
+<summary>Timestamps</summary>
+<div class="dd-body">
+<p>For date-related fields like createdDate the YYYY-MM-DD format is used (ex. 2026-01-24). Fields like checkInDateTime use timestamps that follow the ISO 8601 format with a UTC offset. This format separates the date and time with the letter T. The time is in 24-hour format and is followed by the Coordinated Universal Time (UTC) offset. The UTC offset shows how far the time is from UTC, as negative or positive hours and minutes. For example, this timestamp indicates UTC minus six hours: 2026-01-25T09:30:00-06:00.</p>
+<p>-06:00 is Central Standard Time (CST). In the summer, Central time uses Central Daylight Time (CDT), which is -05:00, so an offset is not the same thing as a time zone.</p>
+<p>If the timezone is UTC, the UTC offset is +00:00. This is commonly represented with the letter Z. For example: 2026-01-25T09:30:00Z.</p>
+<p>For more information, see Date and Time on the Internet: Timestamps (https://www.rfc-editor.org/rfc/rfc3339).</p>
+</div>
+</details>
+<details class="dd dd-sub" id="basics-success-vs-error">
+<summary>Success vs. Error</summary>
+<div class="dd-body">
+<p>Not every request is successful. Omitting required information, using an incorrect format, or making a request when the server doesn't recognize the client can result in an error.</p>
+<p>Every response includes a three-digit HTTP status code to indicate whether the request was successfully completed.</p>
+<p>These response messages fall into five categories:</p>
+<ul><li>100-199 (Informational)</li><li>200-299 (Success)</li><li>300-399 (Redirection)</li><li>400-499 (Client error)</li><li>500-599 (Server error)</li></ul>
+<p>The following are a few common responses:</p>
+<p><strong>200 OK:</strong> The request succeeded.</p>
+<p>This means something slightly different for each method. For GET, it means the information was successfully retrieved and is shown in the response body. For POST, PUT, and PATCH, it means the request succeeded and the result is shown in the response body.</p>
+<p><strong>201 Created:</strong> The request succeeded and an item was created. This response is usually the result of a POST request.</p>
+<p><strong>202 Accepted:</strong> The request was received, but has not been completed. This is usually used for batch processing.</p>
+<p><strong>204 No Content:</strong> The request succeeded, and there is no response body. This is usually the result of a DELETE request.</p>
+<p><strong>301 Moved Permanently:</strong> The requested resource's location has changed permanently. The new address for the resource will be shown in the response.</p>
+<p><strong>400 Bad Request:</strong> The request is invalid (for example, a required field is missing or a value uses the wrong format).</p>
+<p><strong>401 Unauthorized:</strong> The client is unknown to the server. The client needs to be authenticated before the request can be completed.</p>
+<p><strong>403 Forbidden:</strong> The client is known to the server and does not have access rights to the requested resource.</p>
+<p><strong>404 Not Found:</strong> The address is not recognized, or the address is recognized but the resource does not exist.</p>
+<p><strong>408 Request Timeout:</strong> The server timed out while waiting for the request. If the connection drops, there may be no status code at all.</p>
+<p><strong>429 Too Many Requests:</strong> The client has made too many requests for a time period, and the rate is being limited.</p>
+<p><strong>500 Internal Server Error:</strong> A generic error that is returned when a more appropriate error cannot be provided.</p>
+<p>Real APIs use additional, more specific errors in the response body. For example, if a GET /patients/{patient-id} request uses a patient-id that doesn't match an existing patient, the response will have a status of 404 Not Found and a body like the following:</p>
+<pre><code>{
+"errorCode": "PATIENT_NOT_FOUND", "message": "No patient was found with that patient-id."
+}</code></pre>
+</div>
+</details>
+<details class="dd dd-sub" id="basics-endpoints">
+<summary>Endpoints</summary>
+<div class="dd-body">
+<p>An API endpoint consists of an address and a method. The address is the part that follows the domain name, such as /patients. For example, GET /patients returns a list of active patients. Some endpoints may drill down further. GET /patients/{patient-id} returns information about a single patient identified by a value called patient-id. In the address above, {patient-id} is a placeholder. The actual address would look something like this:</p>
+<pre><code>GET /patients/3f2504e0-4f89-41d3-9a0c-0305e82c3301</code></pre>
+<p>See <a href="#basics-globally-unique-identifier-guid">GUIDs</a> below for more information.</p>
+</div>
+</details>
+<details class="dd dd-sub" id="basics-path-and-query-parameters">
+<summary>Path and Query Parameters</summary>
+<div class="dd-body">
+<p>Path parameters are pieces of information placed within the address itself. For example, the patient-id path parameter in GET /patients/{patient-id} identifies the patient.</p>
+<p>Query parameters follow a question mark at the end of the address. For example, the GET /patients endpoint returns only active patients by default, but you can use the patient-status parameter to return a list of both active and inactive patients like this: GET /patients?patient-status=all. To return a list of only inactive patients, you would use GET /patients?patient-status=inactive.</p>
+<p>You can use more than one query parameter by separating them with an ampersand (&amp;). For example, if you wanted to see check-ins from the afternoon of December 11, 2026, you would use the following:</p>
+<pre><code>GET /check-ins?check-in-start=2026-12-11T12:00:00-06:00&amp;check-in-end=2026-12-11T18:00:00-06:00</code></pre>
+<p>In an address, the plus sign (+) in a positive offset must be written as %2B (for example, 2026-12-11T12:00:00%2B01:00).</p>
+</div>
+</details>
+<details class="dd dd-sub" id="basics-put-vs-post">
+<summary>PUT vs. POST</summary>
+<div class="dd-body">
+<p>The primary difference between PUT and POST requests is the address. For a POST request, you provide information, the server creates something, then it tells you where it was created. For a PUT request, you name the address, and the value you provide will overwrite the current value at that address.</p>
+<p>For example, when you make a <a href="#ep-post-new-patient">POST New Patient</a> request, you don't need to choose the address for the new patient. The server makes that decision, creates a new patient record, then tells you where the new patient is by providing the new patientId <a href="#basics-globally-unique-identifier-guid">GUID</a> in the response body. It will not overwrite existing information.</p>
+<p>By contrast, you need to identify the address for a PUT request. For example, <a href="#ep-put-weight">PUT Weight</a> (PUT /check-ins/{check-in-id}/weight) allows you to set the weight recorded for that check-in, in pounds. Any value you provide will overwrite the value at that address.</p>
+</div>
+</details>
+<details class="dd dd-sub" id="basics-put-vs-patch">
+<summary>PUT vs. PATCH</summary>
+<div class="dd-body">
+<p>The PATCH method is used to change one piece of information without affecting the others. For example, if a patient chose a different provider, you might use <a href="#ep-patch-update-patient">PATCH Update Patient</a> (PATCH /patients/{patient-id}) and provide a request body that contains only the patientStatus field with the value "inactive." If that endpoint used the PUT method, providing only patientStatus would delete firstName, lastName, and all the other information contained within that payload. Only use PUT when you want to completely overwrite the information that's already there.</p>
+</div>
+</details>
+<details class="dd dd-sub" id="basics-delete">
+<summary>DELETE</summary>
+<div class="dd-body">
+<p>Use the DELETE method to completely remove the information you're referring to. In the examples below, the <a href="#ep-delete-patient">DELETE Patient</a> endpoint is not used to remove the record of a former patient. DELETE Patient is only to be used to remove duplicate records created by multiple identical <a href="#ep-post-new-patient">POST New Patient</a> requests. Former patients are not deleted from the system, since their information may still be needed. Instead, the patientStatus field designates each patient as either active or inactive.</p>
+</div>
+</details>
+<details class="dd dd-sub" id="basics-globally-unique-identifier-guid">
+<summary>Globally Unique Identifier (GUID)</summary>
+<div class="dd-body">
+<p>Fields such as patientId and checkInId are Globally Unique Identifiers (GUIDs). GUIDs are unique values across all systems. They have 32 hexadecimal characters (the letters a-f and the digits 0-9) in five groups, separated by hyphens.</p>
+<p>Example: 3f2504e0-4f89-41d3-9a0c-0305e82c3301</p>
+<p>For example, you may have two patients named JOHN SMITH, but their patientIds will be different. Every <a href="#ep-post-new-patient">POST New Patient</a> request will result in a new, unique patientId.</p>
+</div>
+</details>
+<details class="dd dd-sub" id="basics-idempotency">
+<summary>Idempotency</summary>
+<div class="dd-body">
+<p>PUT requests are meant to be idempotent, whereas POST requests are not. Idempotency means that multiple identical requests can be made, but the final result will be the same. For example, running <a href="#ep-put-weight">PUT Weight</a> with the value 185 repeatedly will have the same result as running it once.</p>
+<p>Because POST requests are non-idempotent, running them multiple times will create new information every time. If you run the same <a href="#ep-post-new-patient">POST New Patient</a> request multiple times, you will create multiple records with the same name, birthdate, et cetera, but the patientId will be different for each.</p>
+</div>
+</details>
+<details class="dd dd-sub" id="basics-why-does-this-matter">
+<summary>Why does this matter?</summary>
+<div class="dd-body">
+<p>If, for example, your connection drops and you don’t know for sure that the request was submitted, PUT requests are safe to retry, because you cannot accidentally create a duplicate record. Submitting an identical POST request, on the other hand, will result in a duplicate record with a different patientId.</p>
+</div>
+</details>
+</div>
+</details>
+<details class="dd dd-t3" id="doms">
+<summary>Doctor's Office Management System (DOMS) API Documentation</summary>
+<div class="dd-body">
+<p>I designed this API to interact with the information saved in the DOMS system. Using the DOMS endpoints allows you to perform most of the functions available in the DOMS application user interface, including adding a new patient to the system, updating a patient's medications, checking a patient in or out, recording vital signs, and viewing schedules.</p>
+<p>This is a simplified system that does not include all endpoints that would be necessary in running a business. I have omitted billing-related and treatment-related endpoints, for example. The DOMS system focuses primarily on identifying, scheduling, and checking patients in and out.</p>
+<p>Each endpoint lists the status codes it can return. Every error response uses the body shown in the <a href="#api-basics">API Basics</a> section above: <code>{"errorCode": "PATIENT_NOT_FOUND", "message": "No patient was found with that patient-id."}</code></p>
+<p class="api-note">NOTE: The line breaks that appear in the request and response bodies below exist to make the fields more readable. They do not affect the content.</p>
+<p>The following endpoints have been created to interact with the system:</p>
+<details class="dd dd-sub" id="ep-get-patients">
+<summary><span><span class="m get">GET</span>Patients</span></summary>
+<div class="dd-body">
+<p>Returns a list of patients and their patientIds. By default, only active patients are returned.</p>
+<p class="ex"><code>Ex: GET /patients.</code></p>
+<p><strong>Query parameters:</strong> patient-status (active, inactive, all).</p>
+<p class="api-label">Response body:</p>
+<pre><code>{
+"patients": [{
+"patientName": "string",
+"patientId": "string (GUID)"
+}]
+}</code></pre>
+<p><strong>Status codes:</strong> 200 OK, 400 Bad Request.</p>
+</div>
+</details>
+<details class="dd dd-sub" id="ep-get-patient">
+<summary><span><span class="m get">GET</span>Patient</span></summary>
+<div class="dd-body">
+<p>Returns information on a patient specified by the patient-id. Ex: GET /patients/{patient-id}.</p>
+<p><strong>Path parameters:</strong> patient-id.</p>
+<p class="api-label">Response body:</p>
+<pre><code>{
+"patientId": "string (GUID)",
+"patientStatus": "string (active or inactive)",
+"createdDate": "string (YYYY-MM-DD)",
+"firstName": "string",
+"lastName": "string",
+"middleInitial": "string (optional)",
+"birthDate": "string (YYYY-MM-DD)",
+"homeAddress": "string",
+"phoneNumber": "string (10 digits)",
+"email": "string",
+"emergencyContactFirstName": "string",
+"emergencyContactLastName": "string",
+"emergencyContactNumber": "string (10 digits)",
+"insuranceProvider": "string",
+"insurancePolicyNumber": "string"
+}</code></pre>
+<p><strong>Status codes:</strong> 200 OK, 404 Not Found.</p>
+</div>
+</details>
+<details class="dd dd-sub" id="ep-get-medications">
+<summary><span><span class="m get">GET</span>Medications</span></summary>
+<div class="dd-body">
+<p>Returns information about the patient's medications. When a medication's medicationStatus is old, a medicationEndDate will be listed.</p>
+<p class="ex"><code>Ex: GET /patients/{patient-id}/medications.</code></p>
+<p><strong>Path parameters:</strong> patient-id.</p>
+<p><strong>Query parameters:</strong> medication-status (current, old, all).</p>
+<p class="api-label">Response body:</p>
+<pre><code>{
+"medications": [ {
+"medicationName": "string",
+"medicationDosage": "string",
+"medicationFrequency": "string",
+"medicationStatus": "string (current or old)",
+"medicationStartDate": "string (YYYY-MM-DD)",
+"medicationEndDate": "string (YYYY-MM-DD, optional)",
+"medicationNotes": "string (optional)"
+} ]
+}</code></pre>
+<p><strong>Status codes:</strong> 200 OK, 404 Not Found.</p>
+</div>
+</details>
+<details class="dd dd-sub" id="ep-patch-update-patient">
+<summary><span><span class="m patch">PATCH</span>Update Patient</span></summary>
+<div class="dd-body">
+<p>Used to update one or more pieces of information associated with the patient.</p>
+<p class="ex"><code>Ex. PATCH /patients/{patient-id}.</code></p>
+<p>A successful request will result in the updated fields shown in the response body.</p>
+<p>Example 1 request body: <code>{ "phoneNumber": "5558675309" }</code></p>
+<p>Example 2 request body (the patient is now a former patient): <code>{ "patientStatus": "inactive" }</code></p>
+<p>Example 1 response body: <code>{ "phoneNumber": "5558675309" }</code></p>
+<p>Example 2 response body: <code>{ "patientStatus": "inactive" }</code></p>
+<p><strong>Status codes:</strong> 200 OK, 400 Bad Request, 404 Not Found.</p>
+</div>
+</details>
+<details class="dd dd-sub" id="ep-put-medications">
+<summary><span><span class="m put">PUT</span>Medications</span></summary>
+<div class="dd-body">
+<p>Update or overwrite the patient's entire medication list.</p>
+<p class="ex"><code>Ex. PUT /patients/{patient-id}/medications.</code></p>
+<p class="api-label">Request body:</p>
+<pre><code>{
+"medications": [ {
+"medicationName": "string",
+"medicationDosage": "string",
+"medicationFrequency": "string",
+"medicationStatus": "string",
+"medicationStartDate": "string (YYYY-MM-DD)",
+"medicationEndDate": "string (YYYY-MM-DD, optional)",
+"medicationNotes": "string (optional)" } ] }</code></pre>
+<p class="api-label">Request body fields:</p>
+<p class="api-field"><code>medicationName</code>: Must match an existing medication name.</p>
+<p class="api-field"><code>medicationDosage</code>: Must match an existing dosage for that medication in this format: {nnn}mg (Ex. “200mg”)</p>
+<p class="api-field"><code>medicationFrequency</code>: Accepted values are daily, twiceDaily, threeTimesDaily, fourTimesDaily, everyOtherDay, everyThreeDays, PRN, qd, bid, tid, qid, qod.</p>
+<p class="api-field"><code>medicationStatus</code>: Accepted values are old and current.</p>
+<p class="api-field"><code>medicationStartDate</code>: YYYY-MM-DD format.</p>
+<p class="api-field"><code>medicationEndDate</code>: YYYY-MM-DD format. When medicationStatus=old, a medicationEndDate is required. When medicationStatus=current, providing a medicationEndDate will return an error.</p>
+<p class="api-field"><code>medicationNotes</code>: An optional text field for entering notes relevant to the listed medication. 200 character limit.</p>
+<p><strong>Response body:</strong> The patient's updated medication list, in the same format as the <a href="#ep-get-medications">GET Medications</a> response body.</p>
+<p><strong>Status codes:</strong> 200 OK, 400 Bad Request, 404 Not Found.</p>
+</div>
+</details>
+<details class="dd dd-sub" id="ep-patch-medication">
+<summary><span><span class="m patch">PATCH</span>Medication</span></summary>
+<div class="dd-body">
+<p>Add or update one or more medications. Ex. PATCH /patients/{patient-id}/medications.</p>
+<p><strong>Path parameters:</strong> patient-id.</p>
+<p><strong>Example request bodies:</strong></p>
+<p>Example 1: The dose of a patient's medication changed.</p>
+<pre><code>{ "medications": [ { "medicationName": "lisinopril", "medicationDosage": "20mg" } ] }</code></pre>
+<p>Example 2: The patient is no longer taking a medication.</p>
+<pre><code>{ "medications": [ { "medicationName": "lisinopril", "medicationStatus": "old", "medicationEndDate": "2026-12-11" } ] }</code></pre>
+<p><strong>Response body:</strong> The patient's updated medication list, in the same format as the <a href="#ep-get-medications">GET Medications</a> response body.</p>
+<p><strong>Status codes:</strong> 200 OK, 400 Bad Request, 404 Not Found.</p>
+</div>
+</details>
+<details class="dd dd-sub" id="ep-delete-patient-medication">
+<summary><span><span class="m delete">DELETE</span>Patient Medication</span></summary>
+<div class="dd-body">
+<p>Remove a single medication from the patient's medication list.</p>
+<p class="ex"><code>Ex. DELETE /patients/{patient-id}/medications?medication-name=lisinopril.</code></p>
+<p><strong>Query parameters:</strong> medication-name.</p>
+<p><strong>Status codes:</strong> 204 No Content, 404 Not Found.</p>
+</div>
+</details>
+<details class="dd dd-sub" id="ep-post-new-patient">
+<summary><span><span class="m post">POST</span>New Patient</span></summary>
+<div class="dd-body">
+<p>Create a new patient record.</p>
+<p class="ex"><code>Ex. POST /patients.</code></p>
+<p class="api-label">Request body:</p>
+<pre><code>{
+"firstName": "string",
+"lastName": "string",
+"middleInitial": "string (optional)",
+"birthDate": "string (YYYY-MM-DD)",
+"homeAddress": "string",
+"phoneNumber": "string (10 digits)",
+"email": "string",
+"emergencyContactFirstName": "string",
+"emergencyContactLastName": "string",
+"emergencyContactNumber": "string (10 digits)",
+"insuranceProvider": "string",
+"insurancePolicyNumber": "string"
+}</code></pre>
+<p class="api-label">Response body:</p>
+<pre><code>{
+"patientId": "string (GUID)",
+"createdDate": "string (YYYY-MM-DD)"
+}</code></pre>
+<p><strong>Status codes:</strong> 201 Created, 400 Bad Request.</p>
+</div>
+</details>
+<details class="dd dd-sub" id="ep-delete-patient">
+<summary><span><span class="m delete">DELETE</span>Patient</span></summary>
+<div class="dd-body">
+<p>Removes a patient record. Use this endpoint only to remove duplicate records. To change a patient to a former patient, instead use <a href="#ep-patch-update-patient">PATCH Update Patient</a>.</p>
+<p class="ex"><code>Ex. DELETE /patients/{patient-id}.</code></p>
+<p><strong>Status codes:</strong> 204 No Content, 404 Not Found.</p>
+</div>
+</details>
+<details class="dd dd-sub" id="ep-post-check-in">
+<summary><span><span class="m post">POST</span>Check-In</span></summary>
+<div class="dd-body">
+<p>Creates a new check-in for the specified patient. If no checkInDateTime is provided, the current timestamp will be used. A checkInDateTime can be provided to create a check-in for an earlier time on the current day. Check-ins cannot be created for a previous day. A checkInType (appointment, walkin) must be provided.</p>
+<p class="ex"><code>Ex. POST /patients/{patient-id}/check-ins.</code></p>
+<p><strong>Path parameters:</strong> patient-id.</p>
+<p class="api-label">Request body:</p>
+<pre><code>{
+"checkInDateTime": "string (ISO 8601 with a UTC offset, optional)",
+"checkInType": "string",
+"appointmentType": "string (doctor, nurse, or lab, optional)"
+}</code></pre>
+<p class="api-label">Response body:</p>
+<pre><code>{
+"checkInId": "string (GUID)",
+"patientId": "string (GUID)",
+"checkInDateTime": "string (ISO 8601 with a UTC offset)"
+}</code></pre>
+<p><strong>Status codes:</strong> 201 Created, 400 Bad Request, 404 Not Found, 409 Conflict (the patient is already checked in).</p>
+</div>
+</details>
+<details class="dd dd-sub" id="ep-get-check-ins">
+<summary><span><span class="m get">GET</span>Check-ins</span></summary>
+<div class="dd-body">
+<p>Returns check-ins for the specified day or time range.</p>
+<p class="ex"><code>Ex. GET /check-ins?check-in-date=2026-01-25.</code></p>
+<p class="api-label">Query parameters:</p>
+<p class="api-field"><code>check-in-date</code>: The day with the check-ins you want to view. If no check-in-date is provided, the current day will be returned by default.</p>
+<p class="api-field"><code>check-in-start and check-in-end</code>: Optional timestamps (ISO 8601 with a UTC offset) that return only the check-ins between them. Ex. GET /check-ins?check-in-start=2026-12-11T12:00:00-06:00&amp;check-in-end=2026-12-11T18:00:00-06:00</p>
+<p class="api-label">Response body:</p>
+<pre><code>{
+"checkIns": [ {
+"checkInId": "string (GUID)",
+"checkInDateTime": "string (ISO 8601 with a UTC offset)",
+"patientId": "string (GUID)",
+"checkInType": "string",
+"appointmentType": "string (doctor, nurse, or lab, optional)",
+"checkOutDateTime": "string (ISO 8601 with a UTC offset, optional)"
+} ]
+}</code></pre>
+<p class="api-label">Response body fields:</p>
+<p class="api-field"><code>checkInType</code>: appointment or walkin.</p>
+<p class="api-field"><code>appointmentType</code>: doctor, nurse, lab. Only required if checkInType=appointment.</p>
+<p class="api-field"><code>checkOutDateTime</code>: The checkout timestamp. Will not appear if the patient is still checked in.</p>
+<p><strong>Status codes:</strong> 200 OK, 400 Bad Request.</p>
+</div>
+</details>
+<details class="dd dd-sub" id="ep-delete-check-in">
+<summary><span><span class="m delete">DELETE</span>Check-In</span></summary>
+<div class="dd-body">
+<p>Removes a specified check-in. This should only be used to remove duplicate or accidental check-ins.</p>
+<p class="ex"><code>Ex. DELETE /check-ins/{check-in-id}.</code></p>
+<p><strong>Path parameters:</strong> check-in-id. The checkInId can be found in the <a href="#ep-get-check-ins">GET Check-ins</a> response body.</p>
+<p><strong>Status codes:</strong> 204 No Content, 404 Not Found.</p>
+</div>
+</details>
+<details class="dd dd-sub" id="ep-post-check-out">
+<summary><span><span class="m post">POST</span>Check-Out</span></summary>
+<div class="dd-body">
+<p>Ends the checked-in period for the patient.</p>
+<p class="ex"><code>Ex. POST /check-ins/{check-in-id}/check-out.</code></p>
+<p><strong>Path parameters:</strong> check-in-id.</p>
+<p>The specified check-in will end. The checkOutDateTime and checkInDurationMinutes will be present in the response.</p>
+<p class="api-label">Response body:</p>
+<pre><code>{
+"checkInId": "string (GUID)",
+"patientId": "string (GUID)",
+"checkInDateTime": "string (ISO 8601 with a UTC offset)",
+"checkOutDateTime": "string (ISO 8601 with a UTC offset)",
+"checkInDurationMinutes": "number (whole minutes, no decimals)"
+}</code></pre>
+<p><strong>Status codes:</strong> 200 OK, 404 Not Found, 409 Conflict (the check-in has already ended).</p>
+</div>
+</details>
+<details class="dd dd-sub" id="ep-get-patient-check-ins">
+<summary><span><span class="m get">GET</span>Patient Check-ins</span></summary>
+<div class="dd-body">
+<p>Returns the check-in history for the patient. Optionally, the check-in-start and check-in-end query parameters can be used to filter the date range. If neither is provided, the patient's full check-in history will be returned.</p>
+<p class="ex"><code>Ex. GET /patients/{patient-id}/check-ins?check-in-start=2026-01-01T00:00:00-06:00&amp;check-in-end=2026-01-31T23:59:59-06:00.</code></p>
+<p><strong>Path parameters:</strong> patient-id.</p>
+<p><strong>Query parameters:</strong> check-in-start, check-in-end.</p>
+<p class="api-label">Response body:</p>
+<pre><code>{
+"patientId": "string (GUID)",
+"checkIns": [ {
+"checkInId": "string (GUID)",
+"checkInDateTime": "string (ISO 8601 with a UTC offset)"
+} ]
+}</code></pre>
+<p><strong>Status codes:</strong> 200 OK, 400 Bad Request, 404 Not Found.</p>
+</div>
+</details>
+<details class="dd dd-sub" id="ep-get-check-in">
+<summary><span><span class="m get">GET</span>Check-in</span></summary>
+<div class="dd-body">
+<p>Returns information about a specified check-in.</p>
+<p class="ex"><code>Ex. GET /check-ins/{check-in-id}.</code></p>
+<p><strong>Path parameters:</strong> check-in-id.</p>
+<p class="api-label">Response body:</p>
+<pre><code>{
+"checkInId": "string (GUID)",
+"patientId": "string (GUID)",
+"checkInDateTime": "string (ISO 8601 with a UTC offset)",
+"checkInType": "string",
+"appointmentType": "string (doctor, nurse, or lab, optional)",
+"checkOutDateTime": "string (ISO 8601 with a UTC offset, optional)",
+"checkInDurationMinutes": "number (whole minutes, no decimals, optional)",
+"vitals": {
+	"weight": "number (pounds, optional)",
+	"heartRate": "number (beats per minute, optional)",
+	"bloodPressure": { "systolic": "number (mmHg)", "diastolic": "number (mmHg)"}
+}}</code></pre>
+<p class="api-label">Response body fields:</p>
+<p class="api-field"><code>vitals</code>: This object contains the patient’s weight in pounds, heart rate, and systolic and diastolic blood pressure at the time of this visit. Only the vitals that have been recorded are included.</p>
+<p><strong>Status codes:</strong> 200 OK, 404 Not Found.</p>
+</div>
+</details>
+<details class="dd dd-sub" id="ep-put-weight">
+<summary><span><span class="m put">PUT</span>Weight</span></summary>
+<div class="dd-body">
+<p>Enter the patient’s weight in pounds at the time of this visit.</p>
+<p class="ex"><code>Ex. PUT /check-ins/{check-in-id}/weight.</code></p>
+<p><strong>Path parameters:</strong> check-in-id.</p>
+<p class="api-label">Request body:</p>
+<pre><code>{
+"weight": "number (pounds)"
+}</code></pre>
+<p class="api-label">Response body:</p>
+<pre><code>{
+"weight": "number (pounds)"
+}</code></pre>
+<p><strong>Status codes:</strong> 200 OK, 400 Bad Request, 404 Not Found.</p>
+</div>
+</details>
+<details class="dd dd-sub" id="ep-put-heart-rate">
+<summary><span><span class="m put">PUT</span>Heart Rate</span></summary>
+<div class="dd-body">
+<p>Enter the patient’s heart rate at the time of this visit.</p>
+<p class="ex"><code>Ex. PUT /check-ins/{check-in-id}/heart-rate.</code></p>
+<p><strong>Path parameters:</strong> check-in-id.</p>
+<p class="api-label">Request body:</p>
+<pre><code>{
+"heartRate": "number (beats per minute)"
+}</code></pre>
+<p class="api-label">Response body:</p>
+<pre><code>{
+"heartRate": "number (beats per minute)"
+}</code></pre>
+<p><strong>Status codes:</strong> 200 OK, 400 Bad Request, 404 Not Found.</p>
+</div>
+</details>
+<details class="dd dd-sub" id="ep-put-blood-pressure">
+<summary><span><span class="m put">PUT</span>Blood Pressure</span></summary>
+<div class="dd-body">
+<p>Enter the patient’s blood pressure at the time of this visit.</p>
+<p class="ex"><code>Ex. PUT /check-ins/{check-in-id}/blood-pressure.</code></p>
+<p><strong>Path parameters:</strong> check-in-id.</p>
+<p class="api-label">Request body:</p>
+<pre><code>{
+"systolic": "number (mmHg)",
+"diastolic": "number (mmHg)"
+}</code></pre>
+<p class="api-label">Response body:</p>
+<pre><code>{
+"systolic": "number (mmHg)",
+"diastolic": "number (mmHg)"
+}</code></pre>
+<p><strong>Status codes:</strong> 200 OK, 400 Bad Request, 404 Not Found.</p>
+</div>
+</details>
+<details class="dd dd-sub" id="ep-get-schedule">
+<summary><span><span class="m get">GET</span>Schedule</span></summary>
+<div class="dd-body">
+<p>Returns the scheduled appointments by date, time, patient, and appointmentType for a date range that can be specified by using the schedule-start and schedule-end query parameters.</p>
+<p class="ex"><code>Ex. GET /schedule?schedule-start=2026-01-01&amp;schedule-end=2026-12-31.</code></p>
+<p><strong>Query parameters:</strong> schedule-start and schedule-end. If neither is provided, a date range of the current month to date will be returned by default.</p>
+<p class="api-label">Response body:</p>
+<pre><code>{
+"schedule":
+[ { "date": "string (YYYY-MM-DD)",
+"dayOfWeek": "string",
+"scheduledEmployees": [
+ "string (GUID)"
+],
+"appointments": [
+{ "appointmentId": "string (GUID)",
+"appointmentType": "string (doctor, nurse, or lab)",
+"appointmentDateTime": "string (ISO 8601 with a UTC offset)",
+"patientId": "string (GUID)"
+}]
+}]
+}</code></pre>
+<p><strong>Status codes:</strong> 200 OK, 400 Bad Request.</p>
+</div>
+</details>
+<details class="dd dd-sub" id="ep-post-appointment">
+<summary><span><span class="m post">POST</span>Appointment</span></summary>
+<div class="dd-body">
+<p>Creates an appointment on the schedule.</p>
+<p class="ex"><code>Ex. POST /patients/{patient-id}/appointments.</code></p>
+<p><strong>Path parameters:</strong> patient-id.</p>
+<p class="api-label">Request body:</p>
+<pre><code>{
+"appointmentDateTime": "string (ISO 8601 with a UTC offset)",
+"appointmentType": "string (doctor, nurse, or lab)"
+}</code></pre>
+<p class="api-label">Response body:</p>
+<pre><code>{
+"appointmentId": "string (GUID)"
+}</code></pre>
+<p><strong>Status codes:</strong> 201 Created, 400 Bad Request, 404 Not Found.</p>
+</div>
+</details>
+<details class="dd dd-sub" id="ep-get-work-schedule">
+<summary><span><span class="m get">GET</span>Work Schedule</span></summary>
+<div class="dd-body">
+<p>Returns the scheduled working hours of all employees for a specified date range. The date range rules for <a href="#ep-get-schedule">GET Schedule</a> also apply to GET Work Schedule.</p>
+<p class="ex"><code>Ex. GET /schedule/employees?schedule-start=2026-12-01&amp;schedule-end=2026-12-02.</code></p>
+<p><strong>Query parameters:</strong> schedule-start, schedule-end.</p>
+<p class="api-label">Response body:</p>
+<pre><code>{
+"employees": [ {
+"employeeId": "string (GUID)",
+"firstName": "string",
+"lastName": "string",
+"schedule": [ {
+"date": "string (YYYY-MM-DD)",
+"dayOfWeek": "string",
+"workingHours": "string"
+} ]
+} ]
+}</code></pre>
+<p><strong>Status codes:</strong> 200 OK, 400 Bad Request.</p>
+</div>
+</details>
+<details class="dd dd-sub" id="ep-get-employees">
+<summary><span><span class="m get">GET</span>Employees</span></summary>
+<div class="dd-body">
+<p>Returns a list of all employees. Unlike patients, employee records are deleted instead of inactivated, so there is no query parameter associated with employee status. Only active employees are returned.</p>
+<p class="ex"><code>Ex: GET /employees.</code></p>
+<p class="api-label">Response body:</p>
+<pre><code>{
+"employees": [ {
+"employeeId": "string (GUID)",
+"firstName": "string",
+"lastName": "string"
+} ]
+}</code></pre>
+<p><strong>Status codes:</strong> 200 OK.</p>
+</div>
+</details>
+</div>
+</details>
+    </div>
+            </div>
+          </details>
+          <details class="dd" id="software-documentation">
+            <summary>Software Documentation</summary>
+            <div class="dd-body">
+    <div class="dd-group">
+          <details class="dd dd-t3">
             <summary>Single-Source Authoring with Flare</summary>
             <div class="dd-body">
 <p>MadCap Flare is only one of several single-source help authoring tools, but it’s the one I’m most experienced with, and its robust features make it a popular option.</p>
     <div class="dd-group">
-<details class="dd dd-t3">
+<details class="dd dd-sub">
 <summary>Conditional Text</summary>
 <div class="dd-body">
     <p>MadCap Flare provides ways to manage large amounts of content for multiple audiences. The conditional text function lets you mark any content (text, tables, images, or anything else that’s visible on the page) with the conditions under which it will be included or excluded from the content.</p>
@@ -221,7 +807,7 @@
 
 </div>
 </details>
-<details class="dd dd-t3">
+<details class="dd dd-sub">
 <summary>Using Flare with Other Users</summary>
 <div class="dd-body">
     <p>If multiple technical writers are working in Flare on content that overlaps or even connects in any way, it’s important to communicate your intended publish schedule with the team to prevent overwriting, deleting, or modifying another writer’s work unintentionally.</p>
@@ -229,7 +815,7 @@
 
 </div>
 </details>
-<details class="dd dd-t3">
+<details class="dd dd-sub">
 <summary>Master Projects</summary>
 <div class="dd-body">
     <p>If you have multiple writers whose work does not usually overlap but needs to connect, you may find that a master project makes the process easier.</p>
@@ -237,7 +823,7 @@
 
 </div>
 </details>
-<details class="dd dd-t3">
+<details class="dd dd-sub">
 <summary>Example Workflow with a Master Project</summary>
 <div class="dd-body">
     <p>Bill, Ted, and Jill manage the company’s product help site. They have divided their work – Bill writes hardware information, Ted writes about the software, and Jill manages the customer message board. Jill works directly in the master project, while Bill works in a Flare project specifically for hardware, and Ted has the project for software.</p>
@@ -248,7 +834,7 @@
 
 </div>
 </details>
-<details class="dd dd-t3">
+<details class="dd dd-sub">
 <summary>MadCap Flare cases</summary>
 <div class="dd-body">
     <p>I’ve spent many years using Flare, and the following are just a few cases in which I encountered a request or issue, the reason or cause, and my solution.</p>
@@ -319,6 +905,9 @@
 </details>
 </div>
 </details>
+    </div>
+            </div>
+          </details>
     </div>
             </div>
           </details>
