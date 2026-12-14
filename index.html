@@ -7,7 +7,7 @@
 <title>Derek Carttar — Technical Writing Portfolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     color-scheme: dark;
@@ -114,6 +114,44 @@
   .flare-notes .m { display: inline-block; font: 700 11px/1 ui-monospace, Consolas, monospace; padding: 4px 6px; border-radius: 4px; color: #0F172A; margin-right: 8px; vertical-align: middle; letter-spacing: 0.02em; }
   .flare-notes .m.get { background: #4ADE80; } .flare-notes .m.put { background: #FBBF24; } .flare-notes .m.post { background: #60A5FA; }
   .flare-notes .m.patch { background: #C4B5FD; } .flare-notes .m.delete { background: #F87171; }
+
+  /* Terminal theme (professional): near-black, muted green, monospace headings */
+  :root {
+    --bg: #0A0F0C; --text: #D3E0D6; --lede: #C3D1C7; --body2: #C3D1C7; --muted: #7E9486;
+    --accent: #4ADE80; --accent-hover: #86EFAC; --on-accent: #04110A;
+    --border: #1E2D23; --card: #101A14; --surface: #0D1610; --hover: #16241B;
+    --btn-bg: #4ADE80; --btn-text: #04110A; --band: #08110C; --shadow: rgba(0,0,0,0.6);
+    --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  }
+  nav, .bg-cream, .bg-dark { border-color: var(--border); }
+  nav { border-bottom-color: #25382B; }
+  nav .wrap > div:first-child { font-family: var(--mono); letter-spacing: -0.02em; }
+  nav .wrap > div:first-child::before { content: '> '; color: var(--accent); }
+  nav a, .dropdown summary { font-family: var(--mono); font-weight: 500; font-size: clamp(12px, 1.8vw, 13.5px); }
+  nav a:hover { color: var(--accent); }
+  .kicker { font-family: var(--mono); font-weight: 500; letter-spacing: 0.02em; text-transform: none; font-size: clamp(12px, 2vw, 14px); }
+  .kicker::before { content: '$ '; color: var(--muted); }
+  h1.hero-name, .section h2 { font-family: var(--mono); font-weight: 700; letter-spacing: -0.02em; }
+  details.dd > summary { font-family: var(--mono); font-weight: 600; letter-spacing: -0.01em; }
+  details.dd-top > summary { font-size: clamp(17px, 2.8vw, 20px); }
+  details.dd-t3 > summary { font-size: clamp(14px, 2.1vw, 16px); }
+  details.dd-sub > summary { font-size: clamp(13px, 1.9vw, 15px); }
+  details.dd > summary::after { font-size: 14px; }
+  .btn { font-family: var(--mono); font-weight: 600; border-radius: 4px; font-size: clamp(13px, 2.2vw, 14.5px); }
+  .btn-outline { border-color: var(--accent); color: var(--accent); }
+  .btn-outline:hover { background: rgba(74,222,128,0.1); }
+  .btn-dark:hover { background: var(--accent-hover); color: var(--btn-text); }
+  .bg-dark .wrap { color: var(--text); }
+  .bg-dark h2, .flare-notes strong { color: #ECF5EE; }
+  .bg-dark .dd-group, .bg-dark details.dd, .bg-dark details.dd-sub { border-color: var(--border); }
+  .flare-notes code { background: rgba(74,222,128,0.09); color: #B7F0CB; font-family: var(--mono); font-size: 0.88em; }
+  .flare-notes pre { background: #060B08; border: 1px solid #22372A; border-left: 3px solid var(--accent); border-radius: 4px; }
+  .flare-notes pre code { background: none; color: #B7F0CB; font-size: clamp(12.5px, 1.9vw, 14px); }
+  .flare-notes .api-note { background: rgba(74,222,128,0.06); }
+  .flare-notes .m { font-family: var(--mono); color: #04110A; border-radius: 3px; }
+  .testimonial { border-left-color: var(--accent); }
+  a { text-underline-offset: 2px; }
+  ::selection { background: rgba(74,222,128,0.3); }
 </style>
 </head>
 <body>
@@ -208,7 +246,7 @@
 
 <div class="bg-dark">
   <div class="wrap flare-notes" style="padding-top: 8px; padding-bottom: 8px;">
-    <details class="dd dd-top" id="samples">
+    <details class="dd dd-top" id="samples" open>
       <summary>Writing Samples</summary>
       <div class="dd-body">
         <div class="dd-group">
