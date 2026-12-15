@@ -544,7 +544,7 @@
 <p class="api-field"><code>patient-id</code>: A GUID that identifies a single patient.</p>
 <p class="api-label">Query parameters:</p>
 <p class="api-field"><code>medication-name</code>: The name of the medication in lowercase. This query parameter is required for a DELETE Patient Medication request. For example: DELETE /patients/{patient-id}/medications?medication-name=metformin.</p>
-<p><strong>Status codes:</strong> 204 No Content, 404 Not Found.</p>
+<p><strong>Status codes:</strong> 204 No Content, 404 Not Found (no patient with that patient-id, or the patient has no medication with that name).</p>
 </div>
 </details>
 <details class="dd dd-sub" id="ep-post-new-patient">

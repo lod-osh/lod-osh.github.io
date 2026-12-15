@@ -308,7 +308,7 @@ paths:
                 medicationList:
                   $ref: '#/components/examples/MedicationList'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: '#/components/responses/UnknownMedication'
         '404':
           $ref: '#/components/responses/PatientNotFound'
     patch:
@@ -369,7 +369,7 @@ paths:
                   medicationEndDate: '2026-02-20'
                   medicationNotes: Stopped after reported stomach upset.
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: '#/components/responses/MedicationEndDateRequired'
         '404':
           $ref: '#/components/responses/PatientNotFound'
     delete:
@@ -403,7 +403,7 @@ paths:
                   summary: No medication with that name
                   value:
                     errorCode: MEDICATION_NOT_FOUND
-                    message: The patient has no medication with that medication-name.
+                    message: The patient has no medication with that name.
   /patients/{patient-id}/check-ins:
     post:
       tags:
@@ -450,7 +450,7 @@ paths:
                 patientId: 3f2504e0-4f89-41d3-9a0c-0305e82c3301
                 checkInDateTime: '2026-01-25T09:30:00-06:00'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: '#/components/responses/InvalidCheckInTime'
         '404':
           $ref: '#/components/responses/PatientNotFound'
         '409':
@@ -493,7 +493,7 @@ paths:
                 - checkInId: 6a1f3c9e-2b7d-4e8a-9c05-d3b2a1f0e7c4
                   checkInDateTime: '2026-01-25T09:30:00-06:00'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: '#/components/responses/InvalidDateTime'
         '404':
           $ref: '#/components/responses/PatientNotFound'
   /check-ins:
@@ -537,15 +537,7 @@ paths:
                   patientId: 9b2e7c41-5d0a-4f3e-8a61-2c4d7e9f1a05
                   checkInType: walkin
         '400':
-          description: The request is invalid. For example, check-in-date was sent together with
-            check-in-start or check-in-end, or a value uses the wrong format.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                errorCode: INVALID_QUERY_PARAMETERS
-                message: check-in-date cannot be used together with check-in-start or check-in-end.
+          $ref: '#/components/responses/ConflictingDateParameters'
   /check-ins/{check-in-id}:
     get:
       tags:
@@ -679,7 +671,7 @@ paths:
               example:
                 weight: 185
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: '#/components/responses/InvalidWeight'
         '404':
           $ref: '#/components/responses/CheckInNotFound'
   /check-ins/{check-in-id}/heart-rate:
@@ -716,7 +708,7 @@ paths:
               example:
                 heartRate: 72
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: '#/components/responses/InvalidHeartRate'
         '404':
           $ref: '#/components/responses/CheckInNotFound'
   /check-ins/{check-in-id}/blood-pressure:
@@ -756,7 +748,7 @@ paths:
                 systolic: 120
                 diastolic: 80
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: '#/components/responses/BloodPressureIncomplete'
         '404':
           $ref: '#/components/responses/CheckInNotFound'
   /schedule:
@@ -799,7 +791,7 @@ paths:
                     appointmentDateTime: '2026-01-26T10:30:00-06:00'
                     patientId: 9b2e7c41-5d0a-4f3e-8a61-2c4d7e9f1a05
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: '#/components/responses/InvalidDate'
   /patients/{patient-id}/appointments:
     post:
       tags:
@@ -834,7 +826,7 @@ paths:
               example:
                 appointmentId: e5f7a9c1-3b5d-4e7f-9a1c-3e5f7a9c1b3d
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: '#/components/responses/InvalidAppointmentType'
         '404':
           $ref: '#/components/responses/PatientNotFound'
   /schedule/employees:
@@ -874,7 +866,7 @@ paths:
                     dayOfWeek: Wednesday
                     workingHours: 8:00 AM - 12:00 PM
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: '#/components/responses/InvalidDate'
   /employees:
     get:
       tags:
@@ -1057,8 +1049,106 @@ components:
         format: uuid
       example: 2c8d4b6e-1f3a-4e5c-9b7d-0a2e4c6f8b1d
   responses:
+    ConflictingDateParameters:
+      description: The request is invalid. For example, check-in-date was sent together with check-in-start
+        or check-in-end, or a value uses the wrong format.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            errorCode: CONFLICTING_DATE_PARAMETERS
+            message: The check-in date cannot be used with a check-in start or end.
+    InvalidAppointmentType:
+      description: The request is invalid. For example, appointmentType is not doctor, nurse, or lab, or
+        appointmentDateTime is not ISO 8601 with a UTC offset.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            errorCode: INVALID_APPOINTMENT_TYPE
+            message: 'The appointment type must be doctor, nurse, or lab.'
+    InvalidDate:
+      description: The request is invalid. For example, schedule-start or schedule-end does not use the
+        YYYY-MM-DD format.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            errorCode: INVALID_DATE
+            message: The schedule start and end must use the YYYY-MM-DD format.
+    BloodPressureIncomplete:
+      description: The request is invalid. For example, systolic or diastolic is missing, or a value is not a
+        whole number.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            errorCode: BLOOD_PRESSURE_INCOMPLETE
+            message: Both the systolic and diastolic values are required.
+    InvalidHeartRate:
+      description: The request is invalid. For example, heartRate is missing or is not a whole number.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            errorCode: INVALID_HEART_RATE
+            message: The heart rate must be a whole number of beats per minute.
+    InvalidWeight:
+      description: The request is invalid. For example, weight is missing or is not a number.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            errorCode: INVALID_WEIGHT
+            message: The weight must be a number of pounds.
+    InvalidDateTime:
+      description: The request is invalid. For example, check-in-start or check-in-end is not ISO 8601 with a
+        UTC offset.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            errorCode: INVALID_DATE_TIME
+            message: The check-in start and end must use ISO 8601 with a UTC offset.
+    InvalidCheckInTime:
+      description: The request is invalid. For example, checkInDateTime is on a previous day, checkInType is
+        missing, or a value uses the wrong format.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            errorCode: INVALID_CHECK_IN_TIME
+            message: Check-ins cannot be created for a previous day.
+    MedicationEndDateRequired:
+      description: The request is invalid. For example, medicationStatus is old but no medicationEndDate was
+        sent, or a value uses the wrong format.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            errorCode: MEDICATION_END_DATE_REQUIRED
+            message: A medication end date is required when the medication status is old.
+    UnknownMedication:
+      description: The request is invalid. For example, a medicationName does not match an existing medication,
+        or a value uses the wrong format.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            errorCode: UNKNOWN_MEDICATION
+            message: The medication name must match an existing medication.
     InvalidPatientStatus:
-      description: The patient-status query parameter is not active, inactive, or all.
+      description: The request is invalid. For example, patient-status is not active, inactive, or all.
       content:
         application/json:
           schema:
@@ -1078,16 +1168,6 @@ components:
             message: The phone number must be 10 digits.
     Deleted:
       description: The request succeeded, and there is no response body.
-    BadRequest:
-      description: The request is invalid (for example, a required field is missing or a value uses the
-        wrong format).
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Error'
-          example:
-            errorCode: INVALID_FIELD_FORMAT
-            message: phoneNumber must be 10 digits.
     PatientNotFound:
       description: No patient was found with that patient-id.
       content:
