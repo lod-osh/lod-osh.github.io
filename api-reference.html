@@ -123,8 +123,25 @@
     dom_id: '#swagger-ui',
     docExpansion: 'list',
     defaultModelsExpandDepth: 0,
+    defaultModelExpandDepth: 5,
     supportedSubmitMethods: [],
     onComplete: function () {
+      // Swagger UI collapses each field of a schema behind "[...]". Open them all so the field descriptions show.
+      var root = document.getElementById('swagger-ui'), busy = false;
+      function openFields() {
+        if (busy) return;
+        busy = true;
+        var again = true, guard = 0;
+        while (again && guard++ < 50) {
+          again = false;
+          root.querySelectorAll('button.model-box-control[aria-expanded="false"]').forEach(function (b) {
+            if (/^\s*[\[{]\.\.\.[\]}]\s*$/.test(b.textContent)) { b.click(); again = true; }
+          });
+        }
+        busy = false;
+      }
+      new MutationObserver(openFields).observe(root, { childList: true, subtree: true });
+      openFields();
       // A dropdown cuts off long text. With a single server, show it as wrapping text instead.
       var sel = document.querySelector('.swagger-ui .servers select');
       if (sel && sel.options.length === 1) {
