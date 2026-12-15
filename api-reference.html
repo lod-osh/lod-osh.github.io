@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOMS API Reference — Derek Carttar</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css">
+<style>
+  body { margin: 0; background: #0A0F0C; font-family: 'Source Sans 3', system-ui, sans-serif; }
+  header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 14px clamp(16px, 4vw, 32px); border-bottom: 1px solid #1E2D23; }
+  header a { color: #4ADE80; text-decoration: none; font: 500 14px ui-monospace, Consolas, monospace; }
+  header a:hover { color: #86EFAC; }
+  header span { color: #D3E0D6; font-weight: 600; }
+  main { max-width: 1280px; margin: 24px auto; padding: 0 clamp(8px, 3vw, 24px); }
+  #swagger-ui { background: #fff; border-radius: 6px; padding-bottom: 16px; }
+  .swagger-ui .scheme-container { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <span>Derek Carttar</span>
+  <a href="index.html#doms-api">&larr; Back to portfolio</a>
+</header>
+<main><div id="swagger-ui"></div></main>
+<script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+<script>
+  window.ui = SwaggerUIBundle({
+    url: 'openapi.yaml',
+    dom_id: '#swagger-ui',
+    docExpansion: 'list',
+    defaultModelsExpandDepth: 0,
+    supportedSubmitMethods: []
+  });
+</script>
+</body>
+</html>
