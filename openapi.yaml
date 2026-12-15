@@ -132,7 +132,7 @@ paths:
                 patientId: 3f2504e0-4f89-41d3-9a0c-0305e82c3301
                 createdDate: '2026-01-24'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: '#/components/responses/InvalidPhoneNumber'
   /patients/{patient-id}:
     get:
       tags:
@@ -221,7 +221,7 @@ paths:
                   value:
                     patientStatus: inactive
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: '#/components/responses/InvalidPhoneNumber'
         '404':
           $ref: '#/components/responses/PatientNotFound'
     delete:
@@ -1057,6 +1057,16 @@ components:
         format: uuid
       example: 2c8d4b6e-1f3a-4e5c-9b7d-0a2e4c6f8b1d
   responses:
+    InvalidPhoneNumber:
+      description: The request is invalid. For example, phoneNumber or emergencyContactNumber is not
+        10 digits, a required field is missing, or a value uses the wrong format.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            errorCode: INVALID_PHONE_NUMBER
+            message: The phone number must be 10 digits.
     Deleted:
       description: The request succeeded, and there is no response body.
     BadRequest:
