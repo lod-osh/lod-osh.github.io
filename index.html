@@ -401,6 +401,7 @@
 <p>I designed this API to interact with the information saved in the DOMS system. Using the DOMS endpoints allows you to perform most of the functions available in the DOMS application user interface, including adding a new patient to the system, updating a patient's medications, checking a patient in or out, recording vital signs, and viewing schedules.</p>
 <p>This is a simplified system that does not include all endpoints that would be necessary in running a business. I have omitted billing-related and treatment-related endpoints, for example. The DOMS system focuses primarily on identifying, scheduling, and checking patients in and out.</p>
 <p>Each endpoint lists the status codes it can return. Every error response uses the body shown in the <a href="#api-basics">API Basics</a> section above: <code>{"errorCode": "PATIENT_NOT_FOUND", "message": "No patient was found with that patient-id."}</code></p>
+<p>DOMS does not require authentication, so the 401 Unauthorized and 403 Forbidden status codes described in API Basics are not used by these endpoints.</p>
 <p class="api-note">NOTE: The line breaks that appear in the request and response bodies below exist to make the fields more readable. They do not affect the content.</p>
 <p>Interactive reference: <a href="api-reference.html">OpenAPI specification for the DOMS API</a>.</p>
 <p>The following endpoints have been created to interact with the system:</p>
@@ -425,6 +426,7 @@
 <summary><span><span class="m get">GET</span>Patient</span></summary>
 <div class="dd-body">
 <p>Returns information about an individual patient. This includes the patient's contact, demographic, and insurance information, but not medications, check-ins, or vital sign records.</p>
+<p class="ex"><code>Ex: GET /patients/{patient-id}.</code></p>
 <p class="api-label">Path parameters:</p>
 <p class="api-field"><code>patient-id</code>: A GUID that identifies a single patient.</p>
 <p class="api-label">Response body:</p>
@@ -476,7 +478,7 @@
 <summary><span><span class="m patch">PATCH</span>Update Patient</span></summary>
 <div class="dd-body">
 <p>Changes one or multiple pieces of information on a single patient. This includes contact, demographic, and insurance information, but not medications, check-ins, or vital sign records. This can also be used to change a patient's status from current to former.</p>
-<p class="ex"><code>Ex. PATCH /patients/{patient-id}.</code></p>
+<p class="ex"><code>Ex: PATCH /patients/{patient-id}.</code></p>
 <p class="api-label">Path parameters:</p>
 <p class="api-field"><code>patient-id</code>: A GUID that identifies a single patient.</p>
 <p>A successful request will result in the updated fields shown in the response body.</p>
@@ -491,7 +493,7 @@
 <summary><span><span class="m put">PUT</span>Medications</span></summary>
 <div class="dd-body">
 <p>Overwrites a patient's entire medication list. This will replace all of the patient's medication information with what is provided in the request body. It should be used when first creating the patient's medication list. To add a medication or change a dosage or frequency, use <a href="#ep-patch-medication">PATCH Medication</a>. To remove a medication, use <a href="#ep-delete-patient-medication">DELETE Patient Medication</a>.</p>
-<p class="ex"><code>Ex. PUT /patients/{patient-id}/medications.</code></p>
+<p class="ex"><code>Ex: PUT /patients/{patient-id}/medications.</code></p>
 <p class="api-label">Path parameters:</p>
 <p class="api-field"><code>patient-id</code>: A GUID that identifies a single patient.</p>
 <p class="api-label">Request body:</p>
@@ -520,6 +522,7 @@
 <summary><span><span class="m patch">PATCH</span>Medication</span></summary>
 <div class="dd-body">
 <p>Updates information on one or more medications. Adds medications, changes dosage or frequency, updates the note on a medication, or marks a medication as no longer taken.</p>
+<p class="ex"><code>Ex: PATCH /patients/{patient-id}/medications.</code></p>
 <p class="api-label">Path parameters:</p>
 <p class="api-field"><code>patient-id</code>: A GUID that identifies a single patient.</p>
 <p><strong>Example request bodies:</strong></p>
@@ -534,8 +537,8 @@
 <details class="dd dd-sub" id="ep-delete-patient-medication">
 <summary><span><span class="m delete">DELETE</span>Patient Medication</span></summary>
 <div class="dd-body">
-<p>Removes duplicate or erroneous medication information. This should not be used when a patient has stopped taking a medication. Instead, change the medicationStatus to old. DELETE Patient Medication should only be used to correct the patient's medication information.</p>
-<p class="ex"><code>Ex. DELETE /patients/{patient-id}/medications?medication-name=lisinopril.</code></p>
+<p>Removes duplicate or erroneous medication information. This should not be used when a patient has stopped taking a medication. Instead, change the medicationStatus to old.</p>
+<p class="ex"><code>Ex: DELETE /patients/{patient-id}/medications?medication-name=lisinopril.</code></p>
 <p class="api-label">Path parameters:</p>
 <p class="api-field"><code>patient-id</code>: A GUID that identifies a single patient.</p>
 <p class="api-label">Query parameters:</p>
@@ -546,8 +549,8 @@
 <details class="dd dd-sub" id="ep-post-new-patient">
 <summary><span><span class="m post">POST</span>New Patient</span></summary>
 <div class="dd-body">
-<p>Creates a new patient. This creates a new patient record and patientId, even if that patient already exists in the system. The request includes contact, demographic, and insurance information.</p>
-<p class="ex"><code>Ex. POST /patients.</code></p>
+<p>Creates a new patient. A new record and patientId are created even if that patient already exists in the system. The request includes contact, demographic, and insurance information.</p>
+<p class="ex"><code>Ex: POST /patients.</code></p>
 <p class="api-label">Request body:</p>
 <pre><code>{
 "firstName": "string",
@@ -574,8 +577,8 @@
 <details class="dd dd-sub" id="ep-delete-patient">
 <summary><span><span class="m delete">DELETE</span>Patient</span></summary>
 <div class="dd-body">
-<p>Removes a duplicate or erroneous patient record. This should not be used when a patient is no longer being seen. Instead, use <a href="#ep-patch-update-patient">PATCH Update Patient</a> to change the patientStatus to inactive. DELETE Patient should only be used to correct the patient's record or to remove a duplicate record.</p>
-<p class="ex"><code>Ex. DELETE /patients/{patient-id}.</code></p>
+<p>Removes a duplicate or erroneous patient record. This should not be used when a patient is no longer being seen. Instead, use <a href="#ep-patch-update-patient">PATCH Update Patient</a> to change the patientStatus to inactive.</p>
+<p class="ex"><code>Ex: DELETE /patients/{patient-id}.</code></p>
 <p class="api-label">Path parameters:</p>
 <p class="api-field"><code>patient-id</code>: A GUID that identifies a single patient.</p>
 <p><strong>Status codes:</strong> 204 No Content, 404 Not Found.</p>
@@ -585,7 +588,7 @@
 <summary><span><span class="m post">POST</span>Check-In</span></summary>
 <div class="dd-body">
 <p>Creates a new check-in for the patient. If no checkInDateTime is provided, the current timestamp will be used. A checkInDateTime can be provided to create a check-in for an earlier time on the current day. Check-ins cannot be created for a previous day. A checkInType (appointment, walkin) must be provided.</p>
-<p class="ex"><code>Ex. POST /patients/{patient-id}/check-ins.</code></p>
+<p class="ex"><code>Ex: POST /patients/{patient-id}/check-ins.</code></p>
 <p class="api-label">Path parameters:</p>
 <p class="api-field"><code>patient-id</code>: A GUID that identifies a single patient.</p>
 <p class="api-label">Request body:</p>
@@ -607,12 +610,12 @@
 <summary><span><span class="m get">GET</span>Check-ins</span></summary>
 <div class="dd-body">
 <p>Returns a list of check-ins. If no check-in-date is provided, the check-ins for the current day will be returned. To return only the check-ins between two timestamps, provide check-in-start and check-in-end. A request that includes check-in-date together with check-in-start or check-in-end will return an error.</p>
-<p class="ex"><code>Ex. GET /check-ins?check-in-date=2026-01-25.</code></p>
+<p class="ex"><code>Ex: GET /check-ins?check-in-date=2026-01-25.</code></p>
 <p class="api-label">Query parameters:</p>
 <p class="api-field"><code>check-in-date</code>: The date the check-in took place (YYYY-MM-DD). If the check-in-date query parameter is not included in a GET Check-ins request, the current date will be returned.</p>
-<p class="api-field"><code>check-in-start</code> (optional): The start of the time range for the check-ins to return (ISO 8601 with a UTC offset). If neither check-in-start nor check-in-end is included in a GET Patient Check-ins request, the patient's full check-in history will be returned. In a GET Check-ins request, only the check-ins between check-in-start and check-in-end are returned.</p>
-<p class="api-field"><code>check-in-end</code> (optional): The end of the time range for the check-ins to return (ISO 8601 with a UTC offset). If neither check-in-start nor check-in-end is included in a GET Patient Check-ins request, the patient's full check-in history will be returned. In a GET Check-ins request, only the check-ins between check-in-start and check-in-end are returned.</p>
-<p class="ex"><code>Ex. GET /check-ins?check-in-start=2026-12-11T12:00:00-06:00&amp;check-in-end=2026-12-11T18:00:00-06:00</code></p>
+<p class="api-field"><code>check-in-start</code> (optional): The start of the time range for the check-ins to return (ISO 8601 with a UTC offset).</p>
+<p class="api-field"><code>check-in-end</code> (optional): The end of the time range for the check-ins to return (ISO 8601 with a UTC offset).</p>
+<p class="ex"><code>Ex: GET /check-ins?check-in-start=2026-12-11T12:00:00-06:00&amp;check-in-end=2026-12-11T18:00:00-06:00</code></p>
 <p class="api-label">Response body:</p>
 <pre><code>{
 "checkIns": [ {
@@ -634,8 +637,8 @@
 <details class="dd dd-sub" id="ep-delete-check-in">
 <summary><span><span class="m delete">DELETE</span>Check-In</span></summary>
 <div class="dd-body">
-<p>Removes an accidental or duplicate check-in. This should not be used to end a patient's visit. Instead, use <a href="#ep-post-check-out">POST Check-Out</a>. DELETE Check-In should only be used to remove an accidental or duplicate check-in.</p>
-<p class="ex"><code>Ex. DELETE /check-ins/{check-in-id}.</code></p>
+<p>Removes an accidental or duplicate check-in. This should not be used to end a patient's visit. Instead, use <a href="#ep-post-check-out">POST Check-Out</a>.</p>
+<p class="ex"><code>Ex: DELETE /check-ins/{check-in-id}.</code></p>
 <p class="api-label">Path parameters:</p>
 <p class="api-field"><code>check-in-id</code>: A GUID that identifies an individual check-in. The checkInId can be found in the <a href="#ep-get-check-ins">GET Check-ins</a> response body.</p>
 <p><strong>Status codes:</strong> 204 No Content, 404 Not Found.</p>
@@ -645,7 +648,7 @@
 <summary><span><span class="m post">POST</span>Check-Out</span></summary>
 <div class="dd-body">
 <p>Checks the patient out. This ends the patient's check-in. The response includes the checkOutDateTime and the checkInDurationMinutes.</p>
-<p class="ex"><code>Ex. POST /check-ins/{check-in-id}/check-out.</code></p>
+<p class="ex"><code>Ex: POST /check-ins/{check-in-id}/check-out.</code></p>
 <p class="api-label">Path parameters:</p>
 <p class="api-field"><code>check-in-id</code>: A GUID that identifies an individual check-in.</p>
 <p>The specified check-in will end. The checkOutDateTime and checkInDurationMinutes will be present in the response.</p>
@@ -664,12 +667,12 @@
 <summary><span><span class="m get">GET</span>Patient Check-ins</span></summary>
 <div class="dd-body">
 <p>Returns information about a specified patient's check-ins. If neither check-in-start nor check-in-end is provided, the patient's full check-in history will be returned. To return only the check-ins between two timestamps, provide check-in-start and check-in-end.</p>
-<p class="ex"><code>Ex. GET /patients/{patient-id}/check-ins?check-in-start=2026-01-01T00:00:00-06:00&amp;check-in-end=2026-01-31T23:59:59-06:00.</code></p>
+<p class="ex"><code>Ex: GET /patients/{patient-id}/check-ins?check-in-start=2026-01-01T00:00:00-06:00&amp;check-in-end=2026-01-31T23:59:59-06:00.</code></p>
 <p class="api-label">Path parameters:</p>
 <p class="api-field"><code>patient-id</code>: A GUID that identifies a single patient.</p>
 <p class="api-label">Query parameters:</p>
-<p class="api-field"><code>check-in-start</code> (optional): The start of the time range for the check-ins to return (ISO 8601 with a UTC offset). If neither check-in-start nor check-in-end is included in a GET Patient Check-ins request, the patient's full check-in history will be returned. In a GET Check-ins request, only the check-ins between check-in-start and check-in-end are returned.</p>
-<p class="api-field"><code>check-in-end</code> (optional): The end of the time range for the check-ins to return (ISO 8601 with a UTC offset). If neither check-in-start nor check-in-end is included in a GET Patient Check-ins request, the patient's full check-in history will be returned. In a GET Check-ins request, only the check-ins between check-in-start and check-in-end are returned.</p>
+<p class="api-field"><code>check-in-start</code> (optional): The start of the time range for the check-ins to return (ISO 8601 with a UTC offset).</p>
+<p class="api-field"><code>check-in-end</code> (optional): The end of the time range for the check-ins to return (ISO 8601 with a UTC offset).</p>
 <p class="api-label">Response body:</p>
 <pre><code>{
 "patientId": "string (GUID)",
@@ -685,7 +688,7 @@
 <summary><span><span class="m get">GET</span>Check-in</span></summary>
 <div class="dd-body">
 <p>Returns information about a single check-in. This includes the check-in and check-out time, the checkInType (appointment or walkin), the appointmentType (doctor, nurse, or lab), the length of the visit, and any vital signs recorded.</p>
-<p class="ex"><code>Ex. GET /check-ins/{check-in-id}.</code></p>
+<p class="ex"><code>Ex: GET /check-ins/{check-in-id}.</code></p>
 <p class="api-label">Path parameters:</p>
 <p class="api-field"><code>check-in-id</code>: A GUID that identifies an individual check-in.</p>
 <p class="api-label">Response body:</p>
@@ -699,8 +702,8 @@
 "checkInDurationMinutes": "number (whole minutes, no decimals, optional)",
 "vitals": {
 	"weight": "number (pounds, optional)",
-	"heartRate": "number (beats per minute, optional)",
-	"bloodPressure": { "systolic": "number (mmHg)", "diastolic": "number (mmHg)"}
+	"heartRate": "number (whole beats per minute, no decimals, optional)",
+	"bloodPressure": { "systolic": "number (whole mmHg, no decimals)", "diastolic": "number (whole mmHg, no decimals)"}
 }}</code></pre>
 <p class="api-label">Response body fields:</p>
 <p class="api-field"><code>vitals</code>: This object contains the patient’s weight in pounds, heart rate, and systolic and diastolic blood pressure at the time of this visit. Only the vitals that have been recorded are included.</p>
@@ -710,8 +713,8 @@
 <details class="dd dd-sub" id="ep-put-weight">
 <summary><span><span class="m put">PUT</span>Weight</span></summary>
 <div class="dd-body">
-<p>Records the patient's weight in pounds at the time of this visit. Only one weight is saved for each check-in. Sending another request overwrites the previous weight, and the weight can be updated after the patient has checked out.</p>
-<p class="ex"><code>Ex. PUT /check-ins/{check-in-id}/weight.</code></p>
+<p>Records the patient's weight in pounds for the specified check-in. Only one weight is saved for each check-in. Sending another request overwrites the previous weight, and the weight can be updated after the patient has checked out.</p>
+<p class="ex"><code>Ex: PUT /check-ins/{check-in-id}/weight.</code></p>
 <p class="api-label">Path parameters:</p>
 <p class="api-field"><code>check-in-id</code>: A GUID that identifies an individual check-in.</p>
 <p class="api-label">Request body:</p>
@@ -728,17 +731,17 @@
 <details class="dd dd-sub" id="ep-put-heart-rate">
 <summary><span><span class="m put">PUT</span>Heart Rate</span></summary>
 <div class="dd-body">
-<p>Records the patient's heart rate in beats per minute at the time of this visit. Only one heart rate is saved for each check-in. Sending another request overwrites the previous heart rate, and the heart rate can be updated after the patient has checked out.</p>
-<p class="ex"><code>Ex. PUT /check-ins/{check-in-id}/heart-rate.</code></p>
+<p>Records the patient's heart rate in beats per minute for the specified check-in. Only one heart rate is saved for each check-in. Sending another request overwrites the previous heart rate, and the heart rate can be updated after the patient has checked out.</p>
+<p class="ex"><code>Ex: PUT /check-ins/{check-in-id}/heart-rate.</code></p>
 <p class="api-label">Path parameters:</p>
 <p class="api-field"><code>check-in-id</code>: A GUID that identifies an individual check-in.</p>
 <p class="api-label">Request body:</p>
 <pre><code>{
-"heartRate": "number (beats per minute)"
+"heartRate": "number (whole beats per minute, no decimals)"
 }</code></pre>
 <p class="api-label">Response body:</p>
 <pre><code>{
-"heartRate": "number (beats per minute)"
+"heartRate": "number (whole beats per minute, no decimals)"
 }</code></pre>
 <p><strong>Status codes:</strong> 200 OK, 400 Bad Request, 404 Not Found.</p>
 </div>
@@ -746,19 +749,19 @@
 <details class="dd dd-sub" id="ep-put-blood-pressure">
 <summary><span><span class="m put">PUT</span>Blood Pressure</span></summary>
 <div class="dd-body">
-<p>Records the patient's systolic and diastolic blood pressure in mmHg at the time of this visit. Only one blood pressure reading is saved for each check-in. Both the systolic and diastolic values must be included. Sending another request overwrites the previous reading, and the blood pressure can be updated after the patient has checked out.</p>
-<p class="ex"><code>Ex. PUT /check-ins/{check-in-id}/blood-pressure.</code></p>
+<p>Records the patient's systolic and diastolic blood pressure in mmHg for the specified check-in. Only one blood pressure reading is saved for each check-in. Both the systolic and diastolic values must be included. Sending another request overwrites the previous reading, and the blood pressure can be updated after the patient has checked out.</p>
+<p class="ex"><code>Ex: PUT /check-ins/{check-in-id}/blood-pressure.</code></p>
 <p class="api-label">Path parameters:</p>
 <p class="api-field"><code>check-in-id</code>: A GUID that identifies an individual check-in.</p>
 <p class="api-label">Request body:</p>
 <pre><code>{
-"systolic": "number (mmHg)",
-"diastolic": "number (mmHg)"
+"systolic": "number (whole mmHg, no decimals)",
+"diastolic": "number (whole mmHg, no decimals)"
 }</code></pre>
 <p class="api-label">Response body:</p>
 <pre><code>{
-"systolic": "number (mmHg)",
-"diastolic": "number (mmHg)"
+"systolic": "number (whole mmHg, no decimals)",
+"diastolic": "number (whole mmHg, no decimals)"
 }</code></pre>
 <p><strong>Status codes:</strong> 200 OK, 400 Bad Request, 404 Not Found.</p>
 </div>
@@ -767,7 +770,7 @@
 <summary><span><span class="m get">GET</span>Schedule</span></summary>
 <div class="dd-body">
 <p>Returns scheduled appointments. If neither schedule-start nor schedule-end is provided, the schedule from the beginning of the current month through today will be returned. To return a different date range, provide schedule-start and schedule-end.</p>
-<p class="ex"><code>Ex. GET /schedule?schedule-start=2026-01-01&amp;schedule-end=2026-12-31.</code></p>
+<p class="ex"><code>Ex: GET /schedule?schedule-start=2026-01-01&amp;schedule-end=2026-12-31.</code></p>
 <p class="api-label">Query parameters:</p>
 <p class="api-field"><code>schedule-start</code>: The start of the date range for the schedule to return (YYYY-MM-DD). If neither schedule-start nor schedule-end is included in a GET Schedule or GET Work Schedule request, the current month to date will be returned.</p>
 <p class="api-field"><code>schedule-end</code>: The end of the date range for the schedule to return (YYYY-MM-DD). If neither schedule-start nor schedule-end is included in a GET Schedule or GET Work Schedule request, the current month to date will be returned.</p>
@@ -793,8 +796,8 @@
 <details class="dd dd-sub" id="ep-post-appointment">
 <summary><span><span class="m post">POST</span>Appointment</span></summary>
 <div class="dd-body">
-<p>Creates a new appointment. This places a new appointment on the schedule. The request includes the appointment date and time and the appointmentType (doctor, nurse, or lab).</p>
-<p class="ex"><code>Ex. POST /patients/{patient-id}/appointments.</code></p>
+<p>Creates a new appointment on the schedule. The request includes the appointment date and time and the appointmentType (doctor, nurse, or lab).</p>
+<p class="ex"><code>Ex: POST /patients/{patient-id}/appointments.</code></p>
 <p class="api-label">Path parameters:</p>
 <p class="api-field"><code>patient-id</code>: A GUID that identifies a single patient.</p>
 <p class="api-label">Request body:</p>
@@ -813,7 +816,7 @@
 <summary><span><span class="m get">GET</span>Work Schedule</span></summary>
 <div class="dd-body">
 <p>Returns employees' scheduled work days. This includes each employee's working hours for each date in the range. If neither schedule-start nor schedule-end is provided, the schedule from the beginning of the current month through today will be returned. To return a different date range, provide schedule-start and schedule-end.</p>
-<p class="ex"><code>Ex. GET /schedule/employees?schedule-start=2026-12-01&amp;schedule-end=2026-12-02.</code></p>
+<p class="ex"><code>Ex: GET /schedule/employees?schedule-start=2026-12-01&amp;schedule-end=2026-12-02.</code></p>
 <p class="api-label">Query parameters:</p>
 <p class="api-field"><code>schedule-start</code>: The start of the date range for the schedule to return (YYYY-MM-DD). If neither schedule-start nor schedule-end is included in a GET Schedule or GET Work Schedule request, the current month to date will be returned.</p>
 <p class="api-field"><code>schedule-end</code>: The end of the date range for the schedule to return (YYYY-MM-DD). If neither schedule-start nor schedule-end is included in a GET Schedule or GET Work Schedule request, the current month to date will be returned.</p>
