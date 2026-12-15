@@ -29,9 +29,9 @@ paths:
       - Patients
       operationId: getPatients
       summary: Returns a list of patients.
-      description: Returns a list of patients. Only active patients are listed by default, but the patient-status
-        query parameter can be included to return inactive patients instead, or to return both active
-        and inactive patients (all).
+      description: Only active patients are listed by default, but the patient-status query parameter
+        can be included to return inactive patients instead, or to return both active and inactive patients
+        (all).
       parameters:
       - $ref: '#/components/parameters/patient-status'
       responses:
@@ -48,8 +48,8 @@ paths:
       - Patients
       operationId: postNewPatient
       summary: Creates a new patient.
-      description: This creates a new patient record and patientId, even if that patient already exists
-        in the system. The request includes contact, demographic, and insurance information.
+      description: A new record and patientId are created even if that patient already exists in the system.
+        The request includes contact, demographic, and insurance information.
       requestBody:
         required: true
         content:
@@ -117,8 +117,7 @@ paths:
       operationId: deletePatient
       summary: Removes a duplicate or erroneous patient record.
       description: This should not be used when a patient is no longer being seen. Instead, use PATCH
-        Update Patient to change the patientStatus to inactive. DELETE Patient should only be used to
-        correct the patient's record or to remove a duplicate record.
+        Update Patient to change the patientStatus to inactive.
       parameters:
       - $ref: '#/components/parameters/patient-id'
       responses:
@@ -214,8 +213,7 @@ paths:
       operationId: deletePatientMedication
       summary: Removes duplicate or erroneous medication information.
       description: This should not be used when a patient has stopped taking a medication. Instead, change
-        the medicationStatus to old. DELETE Patient Medication should only be used to correct the patient's
-        medication information.
+        the medicationStatus to old.
       parameters:
       - $ref: '#/components/parameters/patient-id'
       - $ref: '#/components/parameters/medication-name'
@@ -286,9 +284,9 @@ paths:
       tags:
       - Schedule
       operationId: postAppointment
-      summary: Creates a new appointment.
-      description: This places a new appointment on the schedule. The request includes the appointment
-        date and time and the appointmentType (doctor, nurse, or lab).
+      summary: Creates a new appointment on the schedule.
+      description: The request includes the appointment date and time and the appointmentType (doctor,
+        nurse, or lab).
       parameters:
       - $ref: '#/components/parameters/patient-id'
       requestBody:
@@ -355,8 +353,7 @@ paths:
       - Check-ins
       operationId: deleteCheckIn
       summary: Removes an accidental or duplicate check-in.
-      description: This should not be used to end a patient's visit. Instead, use POST Check-Out. DELETE
-        Check-In should only be used to remove an accidental or duplicate check-in.
+      description: This should not be used to end a patient's visit. Instead, use POST Check-Out.
       parameters:
       - $ref: '#/components/parameters/check-in-id'
       responses:
@@ -394,7 +391,7 @@ paths:
       tags:
       - Vitals
       operationId: putWeight
-      summary: Records the patient's weight in pounds at the time of this visit.
+      summary: Records the patient's weight in pounds for the specified check-in.
       description: Only one weight is saved for each check-in. Sending another request overwrites the
         previous weight, and the weight can be updated after the patient has checked out.
       parameters:
@@ -421,7 +418,7 @@ paths:
       tags:
       - Vitals
       operationId: putHeartRate
-      summary: Records the patient's heart rate in beats per minute at the time of this visit.
+      summary: Records the patient's heart rate in beats per minute for the specified check-in.
       description: Only one heart rate is saved for each check-in. Sending another request overwrites
         the previous heart rate, and the heart rate can be updated after the patient has checked out.
       parameters:
@@ -448,8 +445,7 @@ paths:
       tags:
       - Vitals
       operationId: putBloodPressure
-      summary: Records the patient's systolic and diastolic blood pressure in mmHg at the time of this
-        visit.
+      summary: Records the patient's systolic and diastolic blood pressure in mmHg for the specified check-in.
       description: Only one blood pressure reading is saved for each check-in. Both the systolic and diastolic
         values must be included. Sending another request overwrites the previous reading, and the blood
         pressure can be updated after the patient has checked out.
@@ -595,9 +591,6 @@ components:
       in: query
       required: false
       description: The start of the time range for the check-ins to return (ISO 8601 with a UTC offset).
-        If neither check-in-start nor check-in-end is included in a GET Patient Check-ins request, the
-        patient's full check-in history will be returned. In a GET Check-ins request, only the check-ins
-        between check-in-start and check-in-end are returned.
       schema:
         type: string
         format: date-time
@@ -606,9 +599,6 @@ components:
       in: query
       required: false
       description: The end of the time range for the check-ins to return (ISO 8601 with a UTC offset).
-        If neither check-in-start nor check-in-end is included in a GET Patient Check-ins request, the
-        patient's full check-in history will be returned. In a GET Check-ins request, only the check-ins
-        between check-in-start and check-in-end are returned.
       schema:
         type: string
         format: date-time
@@ -1120,16 +1110,16 @@ components:
       - diastolic
       properties:
         systolic:
-          type: number
+          type: integer
         diastolic:
-          type: number
+          type: integer
     Vitals:
       type: object
       properties:
         weight:
           type: number
         heartRate:
-          type: number
+          type: integer
         bloodPressure:
           $ref: '#/components/schemas/BloodPressure'
     CheckIn:
@@ -1171,7 +1161,11 @@ components:
           type: integer
           description: The length of the visit in whole minutes (no decimals).
         vitals:
-          $ref: '#/components/schemas/Vitals'
+          allOf:
+          - $ref: '#/components/schemas/Vitals'
+          description: This object contains the patient’s weight in pounds, heart rate, and systolic and
+            diastolic blood pressure at the time of this visit. Only the vitals that have been recorded
+            are included.
     Weight:
       type: object
       required:
@@ -1185,7 +1179,7 @@ components:
       - heartRate
       properties:
         heartRate:
-          type: number
+          type: integer
     Appointment:
       type: object
       required:
