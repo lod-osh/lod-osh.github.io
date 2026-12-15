@@ -79,8 +79,10 @@ paths:
                 patients:
                 - patientName: Mark Lee
                   patientId: 3f2504e0-4f89-41d3-9a0c-0305e82c3301
+                  patientStatus: active
                 - patientName: Dana Brooks
                   patientId: 9b2e7c41-5d0a-4f3e-8a61-2c4d7e9f1a05
+                  patientStatus: inactive
         '400':
           $ref: '#/components/responses/BadRequest'
     post:
@@ -177,7 +179,7 @@ paths:
       description: >-
         Changes one or multiple pieces of information on a single patient. This includes contact,
         demographic, and insurance information, but not medications, check-ins, or vital sign records.
-        This can also be used to change a patient's status from current to former.
+        This can also be used to change a patient's status from active to inactive.
 
 
         Only the fields you send are changed. Fields you leave out are unaffected.
@@ -1126,6 +1128,7 @@ components:
       required:
       - patientName
       - patientId
+      - patientStatus
       properties:
         patientName:
           type: string
@@ -1134,6 +1137,12 @@ components:
           type: string
           format: uuid
           description: A GUID that identifies a single patient.
+        patientStatus:
+          type: string
+          enum:
+          - active
+          - inactive
+          description: Whether the patient is current (active) or former (inactive).
     PatientsList:
       type: object
       required:
