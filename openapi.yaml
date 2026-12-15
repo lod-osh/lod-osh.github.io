@@ -2,67 +2,133 @@ openapi: 3.0.3
 info:
   title: Doctor's Office Management System (DOMS) API
   version: 1.0.0
-  description: This API interacts with office management software to manage patient records, scheduling,
-    and check-ins, record vital signs and medications, and keep a list of current employees.
+  description: >-
+    The DOMS API interacts with the information saved in the DOMS system. Using the DOMS endpoints
+    allows you to perform most of the functions available in the DOMS application user interface,
+    including adding a new patient to the system, updating a patient's medications, checking a patient
+    in or out, recording vital signs, and viewing schedules.
+
+
+    This is a simplified system that does not include all endpoints that would be necessary in running
+    a business. Billing-related and treatment-related endpoints, for example, have been omitted. The
+    DOMS system focuses primarily on identifying, scheduling, and checking patients in and out.
+
+
+    **Authentication:** DOMS does not require authentication, so the 401 Unauthorized and 403 Forbidden
+    status codes are not used by these endpoints.
+
+
+    **Errors:** Each endpoint lists the status codes it can return. Every error response uses the same
+    body: `{"errorCode": "PATIENT_NOT_FOUND", "message": "No patient was found with that patient-id."}`
+
+
+    **Dates and timestamps:** Date fields such as createdDate use the YYYY-MM-DD format (ex.
+    2026-01-24). Timestamp fields such as checkInDateTime use ISO 8601 with a UTC offset (ex.
+    2026-01-25T09:30:00-06:00). In an address, the plus sign (+) in a positive offset must be written
+    as %2B (for example, 2026-12-11T12:00:00%2B01:00).
+
+
+    **Identifiers:** Fields such as patientId and checkInId are Globally Unique Identifiers (GUIDs), such
+    as 3f2504e0-4f89-41d3-9a0c-0305e82c3301. They are written as patientId in a request or response
+    body and as patient-id in the address.
+
+
+    DOMS is fictional. All data in these examples is fictional.
 servers:
 - url: https://api.example.com
   description: This is an example server. DOMS is not a real product (yet).
+security: []
 tags:
 - name: Patients
-  description: Endpoints to view the patient list; view, create, or update patient records; or remove
-    duplicate records.
+  description: View the patient list; view, create, or update patient records; or remove duplicate
+    records.
 - name: Medications
-  description: Endpoints to view, update, and remove information about a patient's current and former
-    medications.
+  description: View, update, and remove information about a patient's current and former medications.
 - name: Check-ins
-  description: Endpoints to check patients in and out, and to view or delete check-in information.
+  description: Check patients in and out, and view or delete check-in information.
 - name: Vitals
-  description: Endpoints to update a patient's weight and vital signs for an individual visit.
+  description: Record a patient's weight and vital signs for an individual check-in.
 - name: Schedule
-  description: Endpoints to view and create scheduled appointments and to view employees' work schedules.
+  description: View and create scheduled appointments, and view employees' work schedules.
 - name: Employees
-  description: Endpoints to view a list of employees or information on an individual employee.
+  description: View a list of employees or information about an individual employee.
 paths:
   /patients:
     get:
       tags:
       - Patients
       operationId: getPatients
-      summary: Returns a list of patients.
-      description: Only active patients are listed by default, but the patient-status query parameter
-        can be included to return inactive patients instead, or to return both active and inactive patients
-        (all).
+      summary: Patients
+      description: >-
+        Returns a list of patients. Only active patients are listed by default, but the patient-status
+        query parameter can be included to return inactive patients instead, or to return both active
+        and inactive patients (all).
+
+
+        Ex: `GET /patients`
       parameters:
       - $ref: '#/components/parameters/patient-status'
       responses:
         '200':
-          description: OK
+          description: The list of patients was retrieved and is shown in the response body.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/PatientsList'
+              example:
+                patients:
+                - patientName: Mark Lee
+                  patientId: 3f2504e0-4f89-41d3-9a0c-0305e82c3301
+                - patientName: Dana Brooks
+                  patientId: 9b2e7c41-5d0a-4f3e-8a61-2c4d7e9f1a05
         '400':
           $ref: '#/components/responses/BadRequest'
     post:
       tags:
       - Patients
       operationId: postNewPatient
-      summary: Creates a new patient.
-      description: A new record and patientId are created even if that patient already exists in the system.
-        The request includes contact, demographic, and insurance information.
+      summary: New Patient
+      description: >-
+        Creates a new patient. A new record and patientId are created even if that patient already
+        exists in the system. The request includes contact, demographic, and insurance information.
+
+
+        POST is not idempotent. Sending the same request twice creates two records with the same name
+        and birth date but different patientIds. To remove a duplicate, use DELETE Patient.
+
+
+        Ex: `POST /patients`
       requestBody:
         required: true
+        description: The new patient's contact, demographic, and insurance information.
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/NewPatientRequest'
+            example:
+              firstName: Mark
+              lastName: Lee
+              middleInitial: null
+              birthDate: '1980-05-14'
+              homeAddress: 100 Example St, Springfield, AR 72000
+              phoneNumber: '5558675309'
+              email: mark.lee@example.com
+              emergencyContactFirstName: Dana
+              emergencyContactLastName: Lee
+              emergencyContactNumber: '5558675310'
+              insuranceProvider: Example Health
+              insurancePolicyNumber: EXH123456789
       responses:
         '201':
-          description: Created
+          description: The patient was created. The response body contains the new patientId and the
+            createdDate.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/NewPatientResponse'
+              example:
+                patientId: 3f2504e0-4f89-41d3-9a0c-0305e82c3301
+                createdDate: '2026-01-24'
         '400':
           $ref: '#/components/responses/BadRequest'
   /patients/{patient-id}:
@@ -70,494 +136,811 @@ paths:
       tags:
       - Patients
       operationId: getPatient
-      summary: Returns information about an individual patient.
-      description: This includes the patient's contact, demographic, and insurance information, but not
-        medications, check-ins, or vital sign records.
+      summary: Patient
+      description: >-
+        Returns information about an individual patient. This includes the patient's contact,
+        demographic, and insurance information, but not medications, check-ins, or vital sign records.
+
+
+        Ex: `GET /patients/{patient-id}`
       parameters:
       - $ref: '#/components/parameters/patient-id'
       responses:
         '200':
-          description: OK
+          description: The patient's information was retrieved and is shown in the response body.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Patient'
+              example:
+                patientId: 3f2504e0-4f89-41d3-9a0c-0305e82c3301
+                patientStatus: active
+                createdDate: '2026-01-24'
+                firstName: Mark
+                lastName: Lee
+                birthDate: '1980-05-14'
+                homeAddress: 100 Example St, Springfield, AR 72000
+                phoneNumber: '5558675309'
+                email: mark.lee@example.com
+                emergencyContactFirstName: Dana
+                emergencyContactLastName: Lee
+                emergencyContactNumber: '5558675310'
+                insuranceProvider: Example Health
+                insurancePolicyNumber: EXH123456789
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: '#/components/responses/PatientNotFound'
     patch:
       tags:
       - Patients
       operationId: patchUpdatePatient
-      summary: Changes one or multiple pieces of information on a single patient.
-      description: This includes contact, demographic, and insurance information, but not medications,
-        check-ins, or vital sign records. This can also be used to change a patient's status from current
-        to former.
+      summary: Update Patient
+      description: >-
+        Changes one or multiple pieces of information on a single patient. This includes contact,
+        demographic, and insurance information, but not medications, check-ins, or vital sign records.
+        This can also be used to change a patient's status from current to former.
+
+
+        Only the fields you send are changed. Fields you leave out are unaffected.
+
+
+        Ex: `PATCH /patients/{patient-id}`
       parameters:
       - $ref: '#/components/parameters/patient-id'
       requestBody:
         required: true
+        description: Only the fields to change. At least one field is required.
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/PatientUpdate'
+            examples:
+              phoneNumber:
+                summary: Example 1, a new phone number
+                value:
+                  phoneNumber: '5558675309'
+              inactive:
+                summary: Example 2, the patient is now a former patient
+                value:
+                  patientStatus: inactive
       responses:
         '200':
-          description: OK
+          description: The update succeeded. The updated fields are shown in the response body.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/PatientUpdate'
+              examples:
+                phoneNumber:
+                  summary: Example 1 response
+                  value:
+                    phoneNumber: '5558675309'
+                inactive:
+                  summary: Example 2 response
+                  value:
+                    patientStatus: inactive
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: '#/components/responses/PatientNotFound'
     delete:
       tags:
       - Patients
       operationId: deletePatient
-      summary: Removes a duplicate or erroneous patient record.
-      description: This should not be used when a patient is no longer being seen. Instead, use PATCH
-        Update Patient to change the patientStatus to inactive.
+      summary: Patient
+      description: >-
+        Removes a duplicate or erroneous patient record. This should not be used when a patient is no
+        longer being seen. Instead, use PATCH Update Patient to change the patientStatus to inactive.
+
+
+        Ex: `DELETE /patients/{patient-id}`
       parameters:
       - $ref: '#/components/parameters/patient-id'
       responses:
         '204':
-          description: No Content
+          $ref: '#/components/responses/Deleted'
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: '#/components/responses/PatientNotFound'
   /patients/{patient-id}/medications:
     get:
       tags:
       - Medications
       operationId: getMedications
-      summary: Returns the patient's list of medications.
-      description: This list includes the medication name, dosage, frequency, status (current or old),
-        when the medication was started, and when the patient stopped taking the medication, if ever.
-        A notes field is available to log reported side effects or other information on this medication.
+      summary: Medications
+      description: >-
+        Returns the patient's list of medications. This list includes the medication name, dosage,
+        frequency, status (current or old), when the medication was started, and when the patient
+        stopped taking the medication, if ever. A notes field is available to log reported side effects
+        or other information on this medication.
+
+
+        Ex: `GET /patients/{patient-id}/medications`
       parameters:
       - $ref: '#/components/parameters/patient-id'
       - $ref: '#/components/parameters/medication-status'
       responses:
         '200':
-          description: OK
+          description: The patient's medication list was retrieved and is shown in the response body.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/MedicationList'
+              examples:
+                medicationList:
+                  $ref: '#/components/examples/MedicationList'
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: '#/components/responses/PatientNotFound'
     put:
       tags:
       - Medications
       operationId: putMedications
-      summary: Overwrites a patient's entire medication list.
-      description: This will replace all of the patient's medication information with what is provided
-        in the request body. It should be used when first creating the patient's medication list. To add
-        a medication or change a dosage or frequency, use PATCH Medication. To remove a medication, use
-        DELETE Patient Medication.
+      summary: Medications
+      description: >-
+        Overwrites a patient's entire medication list. This will replace all of the patient's
+        medication information with what is provided in the request body. It should be used when first
+        creating the patient's medication list. To add a medication or change a dosage or frequency,
+        use PATCH Medication. To remove a medication, use DELETE Patient Medication.
+
+
+        Ex: `PUT /patients/{patient-id}/medications`
       parameters:
       - $ref: '#/components/parameters/patient-id'
       requestBody:
         required: true
+        description: The patient's complete medication list. Any medication not included is removed.
         content:
           application/json:
             schema:
-              type: object
-              required:
-              - medications
-              properties:
-                medications:
-                  type: array
-                  items:
-                    $ref: '#/components/schemas/Medication'
+              $ref: '#/components/schemas/MedicationList'
+            examples:
+              medicationList:
+                $ref: '#/components/examples/MedicationList'
       responses:
         '200':
-          description: OK
+          description: The medication list was replaced. The patient's updated medication list is shown
+            in the response body, in the same format as the GET Medications response body.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/MedicationList'
+              examples:
+                medicationList:
+                  $ref: '#/components/examples/MedicationList'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: '#/components/responses/PatientNotFound'
     patch:
       tags:
       - Medications
       operationId: patchMedication
-      summary: Updates information on one or more medications.
-      description: Adds medications, changes dosage or frequency, updates the note on a medication, or
-        marks a medication as no longer taken.
+      summary: Medication
+      description: >-
+        Updates information on one or more medications. Adds medications, changes dosage or frequency,
+        updates the note on a medication, or marks a medication as no longer taken.
+
+
+        Ex: `PATCH /patients/{patient-id}/medications`
       parameters:
       - $ref: '#/components/parameters/patient-id'
       requestBody:
         required: true
+        description: The medications to add or change. Each medication is identified by medicationName,
+          and only the fields you send are changed.
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/MedicationListUpdate'
+            examples:
+              doseChange:
+                summary: Example 1, the dose of a patient's medication changed
+                value:
+                  medications:
+                  - medicationName: lisinopril
+                    medicationDosage: 20mg
+              stopped:
+                summary: Example 2, the patient is no longer taking a medication
+                value:
+                  medications:
+                  - medicationName: lisinopril
+                    medicationStatus: old
+                    medicationEndDate: '2026-12-11'
       responses:
         '200':
-          description: OK
+          description: The update succeeded. The patient's updated medication list is shown in the
+            response body, in the same format as the GET Medications response body.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/MedicationList'
+              example:
+                medications:
+                - medicationName: lisinopril
+                  medicationDosage: 20mg
+                  medicationFrequency: daily
+                  medicationStatus: current
+                  medicationStartDate: '2026-03-02'
+                - medicationName: metformin
+                  medicationDosage: 500mg
+                  medicationFrequency: twiceDaily
+                  medicationStatus: old
+                  medicationStartDate: '2025-06-10'
+                  medicationEndDate: '2026-02-20'
+                  medicationNotes: Stopped after reported stomach upset.
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: '#/components/responses/PatientNotFound'
     delete:
       tags:
       - Medications
       operationId: deletePatientMedication
-      summary: Removes duplicate or erroneous medication information.
-      description: This should not be used when a patient has stopped taking a medication. Instead, change
-        the medicationStatus to old.
+      summary: Patient Medication
+      description: >-
+        Removes duplicate or erroneous medication information. This should not be used when a patient
+        has stopped taking a medication. Instead, change the medicationStatus to old.
+
+
+        Ex: `DELETE /patients/{patient-id}/medications?medication-name=lisinopril`
       parameters:
       - $ref: '#/components/parameters/patient-id'
       - $ref: '#/components/parameters/medication-name'
       responses:
         '204':
-          description: No Content
+          $ref: '#/components/responses/Deleted'
         '404':
-          $ref: '#/components/responses/NotFound'
+          description: No patient was found with that patient-id, or the patient has no medication with
+            that medication-name.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                patient:
+                  $ref: '#/components/examples/PatientNotFound'
+                medication:
+                  summary: No medication with that name
+                  value:
+                    errorCode: MEDICATION_NOT_FOUND
+                    message: The patient has no medication with that medication-name.
   /patients/{patient-id}/check-ins:
     post:
       tags:
       - Check-ins
       operationId: postCheckIn
-      summary: Creates a new check-in for the patient.
-      description: If no checkInDateTime is provided, the current timestamp will be used. A checkInDateTime
-        can be provided to create a check-in for an earlier time on the current day. Check-ins cannot
-        be created for a previous day. A checkInType (appointment, walkin) must be provided.
+      summary: Check-In
+      description: >-
+        Creates a new check-in for the patient. If no checkInDateTime is provided, the current
+        timestamp will be used. A checkInDateTime can be provided to create a check-in for an earlier
+        time on the current day. Check-ins cannot be created for a previous day. A checkInType
+        (appointment, walkin) must be provided.
+
+
+        Ex: `POST /patients/{patient-id}/check-ins`
       parameters:
       - $ref: '#/components/parameters/patient-id'
       requestBody:
         required: true
+        description: The type of check-in, and optionally its time.
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/NewCheckInRequest'
+            examples:
+              appointment:
+                summary: An appointment with the doctor, checked in earlier today
+                value:
+                  checkInDateTime: '2026-01-25T09:30:00-06:00'
+                  checkInType: appointment
+                  appointmentType: doctor
+              walkin:
+                summary: A walk-in, checked in now
+                value:
+                  checkInType: walkin
       responses:
         '201':
-          description: Created
+          description: The check-in was created. The response body contains the new checkInId.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/NewCheckInResponse'
+              example:
+                checkInId: 6a1f3c9e-2b7d-4e8a-9c05-d3b2a1f0e7c4
+                patientId: 3f2504e0-4f89-41d3-9a0c-0305e82c3301
+                checkInDateTime: '2026-01-25T09:30:00-06:00'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: '#/components/responses/PatientNotFound'
         '409':
-          description: Conflict (the patient is already checked in)
+          description: Conflict. The patient is already checked in.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              example:
+                errorCode: PATIENT_ALREADY_CHECKED_IN
+                message: The patient is already checked in.
     get:
       tags:
       - Check-ins
       operationId: getPatientCheckIns
-      summary: Returns information about a specified patient's check-ins.
-      description: If neither check-in-start nor check-in-end is provided, the patient's full check-in
-        history will be returned. To return only the check-ins between two timestamps, provide check-in-start
-        and check-in-end.
+      summary: Patient Check-ins
+      description: >-
+        Returns information about a specified patient's check-ins. If neither check-in-start nor
+        check-in-end is provided, the patient's full check-in history will be returned. To return only
+        the check-ins between two timestamps, provide check-in-start and check-in-end.
+
+
+        Ex: `GET /patients/{patient-id}/check-ins?check-in-start=2026-01-01T00:00:00-06:00&check-in-end=2026-01-31T23:59:59-06:00`
       parameters:
       - $ref: '#/components/parameters/patient-id'
       - $ref: '#/components/parameters/check-in-start'
       - $ref: '#/components/parameters/check-in-end'
       responses:
         '200':
-          description: OK
+          description: The patient's check-ins were retrieved and are shown in the response body.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/PatientCheckInHistory'
+              example:
+                patientId: 3f2504e0-4f89-41d3-9a0c-0305e82c3301
+                checkIns:
+                - checkInId: 0d9e8f7a-6b5c-4d3e-8f2a-1b0c9d8e7f6a
+                  checkInDateTime: '2026-01-08T14:15:00-06:00'
+                - checkInId: 6a1f3c9e-2b7d-4e8a-9c05-d3b2a1f0e7c4
+                  checkInDateTime: '2026-01-25T09:30:00-06:00'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
-          $ref: '#/components/responses/NotFound'
-  /patients/{patient-id}/appointments:
-    post:
-      tags:
-      - Schedule
-      operationId: postAppointment
-      summary: Creates a new appointment on the schedule.
-      description: The request includes the appointment date and time and the appointmentType (doctor,
-        nurse, or lab).
-      parameters:
-      - $ref: '#/components/parameters/patient-id'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/NewAppointmentRequest'
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/NewAppointmentResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: '#/components/responses/PatientNotFound'
   /check-ins:
     get:
       tags:
       - Check-ins
       operationId: getCheckIns
-      summary: Returns a list of check-ins.
-      description: If no check-in-date is provided, the check-ins for the current day will be returned.
-        To return only the check-ins between two timestamps, provide check-in-start and check-in-end.
-        A request that includes check-in-date together with check-in-start or check-in-end will return
-        an error.
+      summary: Check-ins
+      description: >-
+        Returns a list of check-ins. If no check-in-date is provided, the check-ins for the current day
+        will be returned. To return only the check-ins between two timestamps, provide check-in-start
+        and check-in-end. A request that includes check-in-date together with check-in-start or
+        check-in-end will return an error.
+
+
+        Ex: `GET /check-ins?check-in-date=2026-01-25`
+
+
+        Ex: `GET /check-ins?check-in-start=2026-12-11T12:00:00-06:00&check-in-end=2026-12-11T18:00:00-06:00`
       parameters:
       - $ref: '#/components/parameters/check-in-date'
       - $ref: '#/components/parameters/check-in-start'
       - $ref: '#/components/parameters/check-in-end'
       responses:
         '200':
-          description: OK
+          description: The check-ins were retrieved and are shown in the response body.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/CheckInList'
+              example:
+                checkIns:
+                - checkInId: 6a1f3c9e-2b7d-4e8a-9c05-d3b2a1f0e7c4
+                  checkInDateTime: '2026-01-25T09:30:00-06:00'
+                  patientId: 3f2504e0-4f89-41d3-9a0c-0305e82c3301
+                  checkInType: appointment
+                  appointmentType: doctor
+                  checkOutDateTime: '2026-01-25T10:12:00-06:00'
+                - checkInId: c47e2a90-8f13-4b6d-a5e2-7f90b31d4c88
+                  checkInDateTime: '2026-01-25T10:05:00-06:00'
+                  patientId: 9b2e7c41-5d0a-4f3e-8a61-2c4d7e9f1a05
+                  checkInType: walkin
         '400':
-          $ref: '#/components/responses/BadRequest'
+          description: The request is invalid. For example, check-in-date was sent together with
+            check-in-start or check-in-end, or a value uses the wrong format.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                errorCode: INVALID_QUERY_PARAMETERS
+                message: check-in-date cannot be used together with check-in-start or check-in-end.
   /check-ins/{check-in-id}:
     get:
       tags:
       - Check-ins
       operationId: getCheckIn
-      summary: Returns information about a single check-in.
-      description: This includes the check-in and check-out time, the checkInType (appointment or walkin),
-        the appointmentType (doctor, nurse, or lab), the length of the visit, and any vital signs recorded.
+      summary: Check-in
+      description: >-
+        Returns information about a single check-in. This includes the check-in and check-out time, the
+        checkInType (appointment or walkin), the appointmentType (doctor, nurse, or lab), the length of
+        the visit, and any vital signs recorded.
+
+
+        Ex: `GET /check-ins/{check-in-id}`
       parameters:
       - $ref: '#/components/parameters/check-in-id'
       responses:
         '200':
-          description: OK
+          description: The check-in was retrieved and is shown in the response body.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/CheckIn'
+              example:
+                checkInId: 6a1f3c9e-2b7d-4e8a-9c05-d3b2a1f0e7c4
+                patientId: 3f2504e0-4f89-41d3-9a0c-0305e82c3301
+                checkInDateTime: '2026-01-25T09:30:00-06:00'
+                checkInType: appointment
+                appointmentType: doctor
+                checkOutDateTime: '2026-01-25T10:12:00-06:00'
+                checkInDurationMinutes: 42
+                vitals:
+                  weight: 185
+                  heartRate: 72
+                  bloodPressure:
+                    systolic: 120
+                    diastolic: 80
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: '#/components/responses/CheckInNotFound'
     delete:
       tags:
       - Check-ins
       operationId: deleteCheckIn
-      summary: Removes an accidental or duplicate check-in.
-      description: This should not be used to end a patient's visit. Instead, use POST Check-Out.
+      summary: Check-In
+      description: >-
+        Removes an accidental or duplicate check-in. This should not be used to end a patient's visit.
+        Instead, use POST Check-Out.
+
+
+        Ex: `DELETE /check-ins/{check-in-id}`
       parameters:
       - $ref: '#/components/parameters/check-in-id'
       responses:
         '204':
-          description: No Content
+          $ref: '#/components/responses/Deleted'
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: '#/components/responses/CheckInNotFound'
   /check-ins/{check-in-id}/check-out:
     post:
       tags:
       - Check-ins
       operationId: postCheckOut
-      summary: Checks the patient out.
-      description: This ends the patient's check-in. The response includes the checkOutDateTime and the
-        checkInDurationMinutes.
+      summary: Check-Out
+      description: >-
+        Checks the patient out. This ends the patient's check-in. The response includes the
+        checkOutDateTime and the checkInDurationMinutes.
+
+
+        Ex: `POST /check-ins/{check-in-id}/check-out`
       parameters:
       - $ref: '#/components/parameters/check-in-id'
       responses:
         '200':
-          description: OK
+          description: The check-in has ended. The response body includes the checkOutDateTime and the
+            checkInDurationMinutes.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/CheckOutResponse'
+              example:
+                checkInId: 6a1f3c9e-2b7d-4e8a-9c05-d3b2a1f0e7c4
+                patientId: 3f2504e0-4f89-41d3-9a0c-0305e82c3301
+                checkInDateTime: '2026-01-25T09:30:00-06:00'
+                checkOutDateTime: '2026-01-25T10:12:00-06:00'
+                checkInDurationMinutes: 42
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: '#/components/responses/CheckInNotFound'
         '409':
-          description: Conflict (the check-in has already ended)
+          description: Conflict. The check-in has already ended.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              example:
+                errorCode: CHECK_IN_ALREADY_ENDED
+                message: The check-in has already ended.
   /check-ins/{check-in-id}/weight:
     put:
       tags:
       - Vitals
       operationId: putWeight
-      summary: Records the patient's weight in pounds for the specified check-in.
-      description: Only one weight is saved for each check-in. Sending another request overwrites the
-        previous weight, and the weight can be updated after the patient has checked out.
+      summary: Weight
+      description: >-
+        Records the patient's weight in pounds for the specified check-in. Only one weight is saved for
+        each check-in. Sending another request overwrites the previous weight, and the weight can be
+        updated after the patient has checked out.
+
+
+        PUT is idempotent: sending a weight of 185 repeatedly has the same result as sending it once,
+        so the request is safe to retry.
+
+
+        Ex: `PUT /check-ins/{check-in-id}/weight`
       parameters:
       - $ref: '#/components/parameters/check-in-id'
       requestBody:
         required: true
+        description: The patient's weight in pounds.
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/Weight'
+            example:
+              weight: 185
       responses:
         '200':
-          description: OK
+          description: The weight was recorded and is shown in the response body.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Weight'
+              example:
+                weight: 185
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: '#/components/responses/CheckInNotFound'
   /check-ins/{check-in-id}/heart-rate:
     put:
       tags:
       - Vitals
       operationId: putHeartRate
-      summary: Records the patient's heart rate in beats per minute for the specified check-in.
-      description: Only one heart rate is saved for each check-in. Sending another request overwrites
-        the previous heart rate, and the heart rate can be updated after the patient has checked out.
+      summary: Heart Rate
+      description: >-
+        Records the patient's heart rate in beats per minute for the specified check-in. Only one heart
+        rate is saved for each check-in. Sending another request overwrites the previous heart rate, and
+        the heart rate can be updated after the patient has checked out.
+
+
+        Ex: `PUT /check-ins/{check-in-id}/heart-rate`
       parameters:
       - $ref: '#/components/parameters/check-in-id'
       requestBody:
         required: true
+        description: The patient's heart rate in whole beats per minute.
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/HeartRate'
+            example:
+              heartRate: 72
       responses:
         '200':
-          description: OK
+          description: The heart rate was recorded and is shown in the response body.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/HeartRate'
+              example:
+                heartRate: 72
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: '#/components/responses/CheckInNotFound'
   /check-ins/{check-in-id}/blood-pressure:
     put:
       tags:
       - Vitals
       operationId: putBloodPressure
-      summary: Records the patient's systolic and diastolic blood pressure in mmHg for the specified check-in.
-      description: Only one blood pressure reading is saved for each check-in. Both the systolic and diastolic
+      summary: Blood Pressure
+      description: >-
+        Records the patient's systolic and diastolic blood pressure in mmHg for the specified check-in.
+        Only one blood pressure reading is saved for each check-in. Both the systolic and diastolic
         values must be included. Sending another request overwrites the previous reading, and the blood
         pressure can be updated after the patient has checked out.
+
+
+        Ex: `PUT /check-ins/{check-in-id}/blood-pressure`
       parameters:
       - $ref: '#/components/parameters/check-in-id'
       requestBody:
         required: true
+        description: The systolic and diastolic blood pressure in whole mmHg. Both values are required.
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/BloodPressure'
+            example:
+              systolic: 120
+              diastolic: 80
       responses:
         '200':
-          description: OK
+          description: The blood pressure was recorded and is shown in the response body.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/BloodPressure'
+              example:
+                systolic: 120
+                diastolic: 80
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: '#/components/responses/CheckInNotFound'
   /schedule:
     get:
       tags:
       - Schedule
       operationId: getSchedule
-      summary: Returns scheduled appointments.
-      description: If neither schedule-start nor schedule-end is provided, the schedule from the beginning
-        of the current month through today will be returned. To return a different date range, provide
-        schedule-start and schedule-end.
+      summary: Schedule
+      description: >-
+        Returns scheduled appointments. If neither schedule-start nor schedule-end is provided, the
+        schedule from the beginning of the current month through today will be returned. To return a
+        different date range, provide schedule-start and schedule-end.
+
+
+        Ex: `GET /schedule?schedule-start=2026-01-01&schedule-end=2026-12-31`
       parameters:
       - $ref: '#/components/parameters/schedule-start'
       - $ref: '#/components/parameters/schedule-end'
       responses:
         '200':
-          description: OK
+          description: The schedule was retrieved and is shown in the response body.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Schedule'
+              example:
+                schedule:
+                - date: '2026-01-26'
+                  dayOfWeek: Monday
+                  scheduledEmployees:
+                  - 2c8d4b6e-1f3a-4e5c-9b7d-0a2e4c6f8b1d
+                  - 7e9f1a3b-5c7d-4f9e-8a2b-4c6e8f0a2b4d
+                  appointments:
+                  - appointmentId: e5f7a9c1-3b5d-4e7f-9a1c-3e5f7a9c1b3d
+                    appointmentType: doctor
+                    appointmentDateTime: '2026-01-26T09:00:00-06:00'
+                    patientId: 3f2504e0-4f89-41d3-9a0c-0305e82c3301
+                  - appointmentId: 1b3d5f7a-9c1e-4a3b-8d5f-7a9c1e3b5d7f
+                    appointmentType: lab
+                    appointmentDateTime: '2026-01-26T10:30:00-06:00'
+                    patientId: 9b2e7c41-5d0a-4f3e-8a61-2c4d7e9f1a05
         '400':
           $ref: '#/components/responses/BadRequest'
+  /patients/{patient-id}/appointments:
+    post:
+      tags:
+      - Schedule
+      operationId: postAppointment
+      summary: Appointment
+      description: >-
+        Creates a new appointment on the schedule. The request includes the appointment date and time
+        and the appointmentType (doctor, nurse, or lab).
+
+
+        Ex: `POST /patients/{patient-id}/appointments`
+      parameters:
+      - $ref: '#/components/parameters/patient-id'
+      requestBody:
+        required: true
+        description: The appointment's date and time, and its type.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewAppointmentRequest'
+            example:
+              appointmentDateTime: '2026-01-26T09:00:00-06:00'
+              appointmentType: doctor
+      responses:
+        '201':
+          description: The appointment was created. The response body contains the new appointmentId.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewAppointmentResponse'
+              example:
+                appointmentId: e5f7a9c1-3b5d-4e7f-9a1c-3e5f7a9c1b3d
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/PatientNotFound'
   /schedule/employees:
     get:
       tags:
       - Schedule
       operationId: getWorkSchedule
-      summary: Returns employees' scheduled work days.
-      description: This includes each employee's working hours for each date in the range. If neither
-        schedule-start nor schedule-end is provided, the schedule from the beginning of the current month
-        through today will be returned. To return a different date range, provide schedule-start and schedule-end.
+      summary: Work Schedule
+      description: >-
+        Returns employees' scheduled work days. This includes each employee's working hours for each
+        date in the range. If neither schedule-start nor schedule-end is provided, the schedule from the
+        beginning of the current month through today will be returned. To return a different date
+        range, provide schedule-start and schedule-end.
+
+
+        Ex: `GET /schedule/employees?schedule-start=2026-12-01&schedule-end=2026-12-02`
       parameters:
       - $ref: '#/components/parameters/schedule-start'
       - $ref: '#/components/parameters/schedule-end'
       responses:
         '200':
-          description: OK
+          description: The work schedule was retrieved and is shown in the response body.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/WorkSchedule'
+              example:
+                employees:
+                - employeeId: 2c8d4b6e-1f3a-4e5c-9b7d-0a2e4c6f8b1d
+                  firstName: Ana
+                  lastName: Ortiz
+                  schedule:
+                  - date: '2026-12-01'
+                    dayOfWeek: Tuesday
+                    workingHours: 8:00 AM - 5:00 PM
+                  - date: '2026-12-02'
+                    dayOfWeek: Wednesday
+                    workingHours: 8:00 AM - 12:00 PM
         '400':
           $ref: '#/components/responses/BadRequest'
-  /employees/{employee-id}:
-    get:
-      tags:
-      - Employees
-      operationId: getEmployee
-      summary: Returns information about an individual employee.
-      description: This includes the employee's contact information, job, and hire date.
-      parameters:
-      - $ref: '#/components/parameters/employee-id'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Employee'
-        '404':
-          $ref: '#/components/responses/NotFound'
   /employees:
     get:
       tags:
       - Employees
       operationId: getEmployees
-      summary: Returns a list of employees.
-      description: Only active employees are returned. Unlike patients, employee records are deleted instead
-        of inactivated, so there is no query parameter associated with employee status.
+      summary: Employees
+      description: >-
+        Returns a list of employees. Only active employees are returned. Unlike patients, employee
+        records are deleted instead of inactivated, so there is no query parameter associated with
+        employee status.
+
+
+        Ex: `GET /employees`
       responses:
         '200':
-          description: OK
+          description: The list of employees was retrieved and is shown in the response body.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/EmployeeList'
+              example:
+                employees:
+                - employeeId: 2c8d4b6e-1f3a-4e5c-9b7d-0a2e4c6f8b1d
+                  firstName: Ana
+                  lastName: Ortiz
+                - employeeId: 7e9f1a3b-5c7d-4f9e-8a2b-4c6e8f0a2b4d
+                  firstName: Sam
+                  lastName: Patel
+  /employees/{employee-id}:
+    get:
+      tags:
+      - Employees
+      operationId: getEmployee
+      summary: Employee
+      description: >-
+        Returns information about an individual employee. This includes the employee's contact
+        information, job, and hire date.
+
+
+        Ex: `GET /employees/{employee-id}`
+      parameters:
+      - $ref: '#/components/parameters/employee-id'
+      responses:
+        '200':
+          description: The employee's information was retrieved and is shown in the response body.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Employee'
+              example:
+                employeeId: 2c8d4b6e-1f3a-4e5c-9b7d-0a2e4c6f8b1d
+                firstName: Ana
+                lastName: Ortiz
+                job: doctor
+                email: ana.ortiz@example.com
+                phoneNumber: '5550142233'
+                hireDate: '2019-08-05'
+        '404':
+          description: No employee was found with that employee-id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                errorCode: EMPLOYEE_NOT_FOUND
+                message: No employee was found with that employee-id.
 components:
   parameters:
-    patient-status:
-      name: patient-status
-      in: query
-      required: false
-      description: Whether the patient is current (active) or former (inactive). A value of "all" can
-        be used for the query parameter to return both active and inactive patients.
-      schema:
-        type: string
-        enum:
-        - active
-        - inactive
-        - all
-        default: active
     patient-id:
       name: patient-id
       in: path
@@ -566,12 +949,26 @@ components:
       schema:
         type: string
         format: uuid
+      example: 3f2504e0-4f89-41d3-9a0c-0305e82c3301
+    patient-status:
+      name: patient-status
+      in: query
+      required: false
+      description: Whether the patient is current (active) or former (inactive). A value of "all" can be
+        used for the query parameter to return both active and inactive patients.
+      schema:
+        type: string
+        enum:
+        - active
+        - inactive
+        - all
+        default: active
     medication-status:
       name: medication-status
       in: query
       required: false
-      description: Whether this is the patient's current or former medication. A value of "all" can be
-        used for the query parameter to return both current and former medications.
+      description: Whether this is the patient's current or former medication. A value of "all" can be used
+        for the query parameter to return both current and former medications.
       schema:
         type: string
         enum:
@@ -586,6 +983,28 @@ components:
         Patient Medication request. For example: DELETE /patients/{patient-id}/medications?medication-name=metformin.'
       schema:
         type: string
+      example: lisinopril
+    check-in-id:
+      name: check-in-id
+      in: path
+      required: true
+      description: A GUID that identifies an individual check-in. The checkInId can be found in the GET
+        Check-ins response body.
+      schema:
+        type: string
+        format: uuid
+      example: 6a1f3c9e-2b7d-4e8a-9c05-d3b2a1f0e7c4
+    check-in-date:
+      name: check-in-date
+      in: query
+      required: false
+      description: The date the check-in took place (YYYY-MM-DD). If the check-in-date query parameter is
+        not included in a GET Check-ins request, the current date will be returned. Cannot be used
+        together with check-in-start or check-in-end.
+      schema:
+        type: string
+        format: date
+      example: '2026-01-25'
     check-in-start:
       name: check-in-start
       in: query
@@ -594,6 +1013,7 @@ components:
       schema:
         type: string
         format: date-time
+      example: '2026-12-11T12:00:00-06:00'
     check-in-end:
       name: check-in-end
       in: query
@@ -602,43 +1022,29 @@ components:
       schema:
         type: string
         format: date-time
-    check-in-date:
-      name: check-in-date
-      in: query
-      required: false
-      description: The date the check-in took place (YYYY-MM-DD). If the check-in-date query parameter
-        is not included in a GET Check-ins request, the current date will be returned.
-      schema:
-        type: string
-        format: date
-    check-in-id:
-      name: check-in-id
-      in: path
-      required: true
-      description: A GUID that identifies an individual check-in.
-      schema:
-        type: string
-        format: uuid
+      example: '2026-12-11T18:00:00-06:00'
     schedule-start:
       name: schedule-start
       in: query
       required: false
-      description: The start of the date range for the schedule to return (YYYY-MM-DD). If neither schedule-start
-        nor schedule-end is included in a GET Schedule or GET Work Schedule request, the current month
-        to date will be returned.
+      description: The start of the date range for the schedule to return (YYYY-MM-DD). If neither
+        schedule-start nor schedule-end is included in a GET Schedule or GET Work Schedule request, the
+        current month to date will be returned.
       schema:
         type: string
         format: date
+      example: '2026-12-01'
     schedule-end:
       name: schedule-end
       in: query
       required: false
-      description: The end of the date range for the schedule to return (YYYY-MM-DD). If neither schedule-start
-        nor schedule-end is included in a GET Schedule or GET Work Schedule request, the current month
-        to date will be returned.
+      description: The end of the date range for the schedule to return (YYYY-MM-DD). If neither
+        schedule-start nor schedule-end is included in a GET Schedule or GET Work Schedule request, the
+        current month to date will be returned.
       schema:
         type: string
         format: date
+      example: '2026-12-02'
     employee-id:
       name: employee-id
       in: path
@@ -647,30 +1053,74 @@ components:
       schema:
         type: string
         format: uuid
+      example: 2c8d4b6e-1f3a-4e5c-9b7d-0a2e4c6f8b1d
   responses:
+    Deleted:
+      description: The request succeeded, and there is no response body.
     BadRequest:
-      description: Bad Request
+      description: The request is invalid (for example, a required field is missing or a value uses the
+        wrong format).
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
-    NotFound:
-      description: Not Found
+          example:
+            errorCode: INVALID_FIELD_FORMAT
+            message: phoneNumber must be 10 digits.
+    PatientNotFound:
+      description: No patient was found with that patient-id.
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
+          examples:
+            patient:
+              $ref: '#/components/examples/PatientNotFound'
+    CheckInNotFound:
+      description: No check-in was found with that check-in-id.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            errorCode: CHECK_IN_NOT_FOUND
+            message: No check-in was found with that check-in-id.
+  examples:
+    PatientNotFound:
+      summary: No patient with that patient-id
+      value:
+        errorCode: PATIENT_NOT_FOUND
+        message: No patient was found with that patient-id.
+    MedicationList:
+      summary: A current and a former medication
+      value:
+        medications:
+        - medicationName: lisinopril
+          medicationDosage: 10mg
+          medicationFrequency: daily
+          medicationStatus: current
+          medicationStartDate: '2026-03-02'
+        - medicationName: metformin
+          medicationDosage: 500mg
+          medicationFrequency: twiceDaily
+          medicationStatus: old
+          medicationStartDate: '2025-06-10'
+          medicationEndDate: '2026-02-20'
+          medicationNotes: Stopped after reported stomach upset.
   schemas:
     Error:
       type: object
+      description: The body of every error response.
       required:
       - errorCode
       - message
       properties:
         errorCode:
           type: string
+          description: A code that names the error, in uppercase with underscores.
         message:
           type: string
+          description: A sentence that explains the error.
     PatientSummary:
       type: object
       required:
@@ -679,9 +1129,11 @@ components:
       properties:
         patientName:
           type: string
+          description: The patient's first and last name.
         patientId:
           type: string
           format: uuid
+          description: A GUID that identifies a single patient.
     PatientsList:
       type: object
       required:
@@ -691,66 +1143,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PatientSummary'
-    Patient:
-      type: object
-      required:
-      - patientId
-      - patientStatus
-      - createdDate
-      - firstName
-      - lastName
-      - birthDate
-      - homeAddress
-      - phoneNumber
-      - email
-      - emergencyContactFirstName
-      - emergencyContactLastName
-      - emergencyContactNumber
-      - insuranceProvider
-      - insurancePolicyNumber
-      properties:
-        patientId:
-          type: string
-          format: uuid
-        patientStatus:
-          type: string
-          enum:
-          - active
-          - inactive
-          description: Whether the patient is current (active) or former (inactive).
-        createdDate:
-          type: string
-          format: date
-        firstName:
-          type: string
-        lastName:
-          type: string
-        middleInitial:
-          type: string
-          description: If the patient has no middle initial, the field can be left out or set to null.
-          nullable: true
-        birthDate:
-          type: string
-          format: date
-        homeAddress:
-          type: string
-        phoneNumber:
-          type: string
-          pattern: ^\d{10}$
-          description: A 10-digit phone number.
-        email:
-          type: string
-        emergencyContactFirstName:
-          type: string
-        emergencyContactLastName:
-          type: string
-        emergencyContactNumber:
-          type: string
-          pattern: ^\d{10}$
-        insuranceProvider:
-          type: string
-        insurancePolicyNumber:
-          type: string
     NewPatientRequest:
       type: object
       required:
@@ -772,11 +1164,13 @@ components:
           type: string
         middleInitial:
           type: string
-          description: If the patient has no middle initial, the field can be left out or set to null.
           nullable: true
+          description: Optional. If the patient has no middle initial, the field can be left out or set to
+            null.
         birthDate:
           type: string
           format: date
+          description: YYYY-MM-DD format.
         homeAddress:
           type: string
         phoneNumber:
@@ -792,6 +1186,7 @@ components:
         emergencyContactNumber:
           type: string
           pattern: ^\d{10}$
+          description: A 10-digit phone number.
         insuranceProvider:
           type: string
         insurancePolicyNumber:
@@ -805,30 +1200,55 @@ components:
         patientId:
           type: string
           format: uuid
+          description: The new patient's GUID.
         createdDate:
           type: string
           format: date
-    PatientUpdate:
+          description: The date the record was created (YYYY-MM-DD).
+    Patient:
       type: object
-      minProperties: 1
+      required:
+      - patientId
+      - patientStatus
+      - createdDate
+      - firstName
+      - lastName
+      - birthDate
+      - homeAddress
+      - phoneNumber
+      - email
+      - emergencyContactFirstName
+      - emergencyContactLastName
+      - emergencyContactNumber
+      - insuranceProvider
+      - insurancePolicyNumber
       properties:
+        patientId:
+          type: string
+          format: uuid
+          description: A GUID that identifies a single patient.
         patientStatus:
           type: string
           enum:
           - active
           - inactive
           description: Whether the patient is current (active) or former (inactive).
+        createdDate:
+          type: string
+          format: date
+          description: The date the record was created (YYYY-MM-DD).
         firstName:
           type: string
         lastName:
           type: string
         middleInitial:
           type: string
-          description: If the patient has no middle initial, the field can be left out or set to null.
           nullable: true
+          description: Optional. Not included if the patient has no middle initial.
         birthDate:
           type: string
           format: date
+          description: YYYY-MM-DD format.
         homeAddress:
           type: string
         phoneNumber:
@@ -844,6 +1264,50 @@ components:
         emergencyContactNumber:
           type: string
           pattern: ^\d{10}$
+          description: A 10-digit phone number.
+        insuranceProvider:
+          type: string
+        insurancePolicyNumber:
+          type: string
+    PatientUpdate:
+      type: object
+      minProperties: 1
+      description: Any of the patient's fields. Only the fields you send are changed.
+      properties:
+        patientStatus:
+          type: string
+          enum:
+          - active
+          - inactive
+          description: Whether the patient is current (active) or former (inactive).
+        firstName:
+          type: string
+        lastName:
+          type: string
+        middleInitial:
+          type: string
+          nullable: true
+          description: Set to null to remove a middle initial.
+        birthDate:
+          type: string
+          format: date
+          description: YYYY-MM-DD format.
+        homeAddress:
+          type: string
+        phoneNumber:
+          type: string
+          pattern: ^\d{10}$
+          description: A 10-digit phone number.
+        email:
+          type: string
+        emergencyContactFirstName:
+          type: string
+        emergencyContactLastName:
+          type: string
+        emergencyContactNumber:
+          type: string
+          pattern: ^\d{10}$
+          description: A 10-digit phone number.
         insuranceProvider:
           type: string
         insurancePolicyNumber:
@@ -862,32 +1326,12 @@ components:
           description: The name of the medication in lowercase. Must match an existing medication name.
         medicationDosage:
           type: string
-          description: 'The dose the patient is taking. Must match an existing dosage for that medication
-            in this format: {nnn}mg (Ex. "200mg").'
+          description: 'The dose the patient is taking. Must match an existing dosage for that medication in
+            this format: {nnn}mg (Ex. "200mg").'
         medicationFrequency:
-          type: string
-          enum:
-          - daily
-          - twiceDaily
-          - threeTimesDaily
-          - fourTimesDaily
-          - everyOtherDay
-          - everyThreeDays
-          - PRN
-          - qd
-          - bid
-          - tid
-          - qid
-          - qod
-          description: Accepted values are daily, twiceDaily, threeTimesDaily, fourTimesDaily, everyOtherDay,
-            everyThreeDays, PRN, qd, bid, tid, qid, and qod.
+          $ref: '#/components/schemas/MedicationFrequency'
         medicationStatus:
-          type: string
-          enum:
-          - current
-          - old
-          description: Whether this is the patient's current or former medication. Accepted values are
-            current and old.
+          $ref: '#/components/schemas/MedicationStatus'
         medicationStartDate:
           type: string
           format: date
@@ -895,49 +1339,32 @@ components:
         medicationEndDate:
           type: string
           format: date
-          description: YYYY-MM-DD format. When medicationStatus is old, a medicationEndDate is required.
-            When medicationStatus is current, providing a medicationEndDate will return an error.
+          description: Optional. YYYY-MM-DD format. When medicationStatus is old, a medicationEndDate is
+            required. When medicationStatus is current, providing a medicationEndDate will return an
+            error.
         medicationNotes:
           type: string
           maxLength: 200
-          description: An optional text field for entering notes relevant to the listed medication. 200
-            character limit.
+          description: Optional. Notes relevant to the listed medication, such as reported side effects.
+            200 character limit.
     MedicationUpdate:
       type: object
       required:
       - medicationName
+      description: A medication to add or change, identified by medicationName. Only the fields you send
+        are changed.
       properties:
         medicationName:
           type: string
           description: The name of the medication in lowercase. Must match an existing medication name.
         medicationDosage:
           type: string
-          description: 'The dose the patient is taking. Must match an existing dosage for that medication
-            in this format: {nnn}mg (Ex. "200mg").'
+          description: 'The dose the patient is taking. Must match an existing dosage for that medication in
+            this format: {nnn}mg (Ex. "200mg").'
         medicationFrequency:
-          type: string
-          enum:
-          - daily
-          - twiceDaily
-          - threeTimesDaily
-          - fourTimesDaily
-          - everyOtherDay
-          - everyThreeDays
-          - PRN
-          - qd
-          - bid
-          - tid
-          - qid
-          - qod
-          description: Accepted values are daily, twiceDaily, threeTimesDaily, fourTimesDaily, everyOtherDay,
-            everyThreeDays, PRN, qd, bid, tid, qid, and qod.
+          $ref: '#/components/schemas/MedicationFrequency'
         medicationStatus:
-          type: string
-          enum:
-          - current
-          - old
-          description: Whether this is the patient's current or former medication. Accepted values are
-            current and old.
+          $ref: '#/components/schemas/MedicationStatus'
         medicationStartDate:
           type: string
           format: date
@@ -945,13 +1372,35 @@ components:
         medicationEndDate:
           type: string
           format: date
-          description: YYYY-MM-DD format. When medicationStatus is old, a medicationEndDate is required.
-            When medicationStatus is current, providing a medicationEndDate will return an error.
+          description: YYYY-MM-DD format. Required when changing medicationStatus to old.
         medicationNotes:
           type: string
           maxLength: 200
-          description: An optional text field for entering notes relevant to the listed medication. 200
-            character limit.
+          description: Notes relevant to the listed medication. 200 character limit.
+    MedicationFrequency:
+      type: string
+      enum:
+      - daily
+      - twiceDaily
+      - threeTimesDaily
+      - fourTimesDaily
+      - everyOtherDay
+      - everyThreeDays
+      - PRN
+      - qd
+      - bid
+      - tid
+      - qid
+      - qod
+      description: How often the patient takes the medication. Accepted values are daily, twiceDaily,
+        threeTimesDaily, fourTimesDaily, everyOtherDay, everyThreeDays, PRN, qd, bid, tid, qid, and qod.
+    MedicationStatus:
+      type: string
+      enum:
+      - current
+      - old
+      description: Whether this is the patient's current or former medication. Accepted values are
+        current and old.
     MedicationList:
       type: object
       required:
@@ -968,8 +1417,22 @@ components:
       properties:
         medications:
           type: array
+          minItems: 1
           items:
             $ref: '#/components/schemas/MedicationUpdate'
+    CheckInType:
+      type: string
+      enum:
+      - appointment
+      - walkin
+      description: Accepted values are appointment and walkin.
+    AppointmentType:
+      type: string
+      enum:
+      - doctor
+      - nurse
+      - lab
+      description: Accepted values are doctor, nurse, and lab.
     NewCheckInRequest:
       type: object
       required:
@@ -978,20 +1441,16 @@ components:
         checkInDateTime:
           type: string
           format: date-time
-          description: The check-in timestamp (ISO 8601 with a UTC offset).
+          description: Optional. The check-in timestamp (ISO 8601 with a UTC offset). If left out, the
+            current timestamp is used. Must be earlier on the current day; check-ins cannot be created for
+            a previous day.
         checkInType:
-          type: string
-          enum:
-          - appointment
-          - walkin
-          description: Accepted values are appointment and walkin.
+          $ref: '#/components/schemas/CheckInType'
         appointmentType:
-          type: string
-          enum:
-          - doctor
-          - nurse
-          - lab
-          description: Accepted values are doctor, nurse, and lab. Only required if checkInType is appointment.
+          allOf:
+          - $ref: '#/components/schemas/AppointmentType'
+          description: Accepted values are doctor, nurse, and lab. Only required if checkInType is
+            appointment.
     NewCheckInResponse:
       type: object
       required:
@@ -1002,9 +1461,11 @@ components:
         checkInId:
           type: string
           format: uuid
+          description: The new check-in's GUID.
         patientId:
           type: string
           format: uuid
+          description: A GUID that identifies a single patient.
         checkInDateTime:
           type: string
           format: date-time
@@ -1020,6 +1481,7 @@ components:
         checkInId:
           type: string
           format: uuid
+          description: A GUID that identifies an individual check-in.
         checkInDateTime:
           type: string
           format: date-time
@@ -1027,19 +1489,14 @@ components:
         patientId:
           type: string
           format: uuid
+          description: A GUID that identifies a single patient.
         checkInType:
-          type: string
-          enum:
-          - appointment
-          - walkin
-          description: Accepted values are appointment and walkin.
+          $ref: '#/components/schemas/CheckInType'
         appointmentType:
-          type: string
-          enum:
-          - doctor
-          - nurse
-          - lab
-          description: Accepted values are doctor, nurse, and lab. Only required if checkInType is appointment.
+          allOf:
+          - $ref: '#/components/schemas/AppointmentType'
+          description: Accepted values are doctor, nurse, and lab. Only included if checkInType is
+            appointment.
         checkOutDateTime:
           type: string
           format: date-time
@@ -1053,6 +1510,72 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CheckInListItem'
+    PatientCheckInHistory:
+      type: object
+      required:
+      - patientId
+      - checkIns
+      properties:
+        patientId:
+          type: string
+          format: uuid
+          description: A GUID that identifies a single patient.
+        checkIns:
+          type: array
+          items:
+            type: object
+            required:
+            - checkInId
+            - checkInDateTime
+            properties:
+              checkInId:
+                type: string
+                format: uuid
+                description: A GUID that identifies an individual check-in.
+              checkInDateTime:
+                type: string
+                format: date-time
+                description: The check-in timestamp (ISO 8601 with a UTC offset).
+    CheckIn:
+      type: object
+      required:
+      - checkInId
+      - patientId
+      - checkInDateTime
+      - checkInType
+      properties:
+        checkInId:
+          type: string
+          format: uuid
+          description: A GUID that identifies an individual check-in.
+        patientId:
+          type: string
+          format: uuid
+          description: A GUID that identifies a single patient.
+        checkInDateTime:
+          type: string
+          format: date-time
+          description: The check-in timestamp (ISO 8601 with a UTC offset).
+        checkInType:
+          $ref: '#/components/schemas/CheckInType'
+        appointmentType:
+          allOf:
+          - $ref: '#/components/schemas/AppointmentType'
+          description: Accepted values are doctor, nurse, and lab. Only included if checkInType is
+            appointment.
+        checkOutDateTime:
+          type: string
+          format: date-time
+          description: The checkout timestamp. Will not appear if the patient is still checked in.
+        checkInDurationMinutes:
+          type: integer
+          description: The length of the visit in whole minutes (no decimals). Will not appear if the
+            patient is still checked in.
+        vitals:
+          allOf:
+          - $ref: '#/components/schemas/Vitals'
+          description: The patient's weight in pounds, heart rate, and systolic and diastolic blood
+            pressure at the time of this visit. Only the vitals that have been recorded are included.
     CheckOutResponse:
       type: object
       required:
@@ -1065,9 +1588,11 @@ components:
         checkInId:
           type: string
           format: uuid
+          description: A GUID that identifies an individual check-in.
         patientId:
           type: string
           format: uuid
+          description: A GUID that identifies a single patient.
         checkInDateTime:
           type: string
           format: date-time
@@ -1075,34 +1600,39 @@ components:
         checkOutDateTime:
           type: string
           format: date-time
-          description: The checkout timestamp.
+          description: The checkout timestamp (ISO 8601 with a UTC offset).
         checkInDurationMinutes:
           type: integer
           description: The length of the visit in whole minutes (no decimals).
-    PatientCheckInHistory:
+    Vitals:
+      type: object
+      properties:
+        weight:
+          type: number
+          description: Optional. The patient's weight in pounds.
+        heartRate:
+          type: integer
+          description: Optional. The patient's heart rate in whole beats per minute.
+        bloodPressure:
+          allOf:
+          - $ref: '#/components/schemas/BloodPressure'
+          description: Optional. The patient's systolic and diastolic blood pressure in whole mmHg.
+    Weight:
       type: object
       required:
-      - patientId
-      - checkIns
+      - weight
       properties:
-        patientId:
-          type: string
-          format: uuid
-        checkIns:
-          type: array
-          items:
-            type: object
-            required:
-            - checkInId
-            - checkInDateTime
-            properties:
-              checkInId:
-                type: string
-                format: uuid
-              checkInDateTime:
-                type: string
-                format: date-time
-                description: The check-in timestamp (ISO 8601 with a UTC offset).
+        weight:
+          type: number
+          description: The patient's weight in pounds.
+    HeartRate:
+      type: object
+      required:
+      - heartRate
+      properties:
+        heartRate:
+          type: integer
+          description: The patient's heart rate in whole beats per minute (no decimals).
     BloodPressure:
       type: object
       required:
@@ -1111,75 +1641,10 @@ components:
       properties:
         systolic:
           type: integer
+          description: Systolic blood pressure in whole mmHg (no decimals).
         diastolic:
           type: integer
-    Vitals:
-      type: object
-      properties:
-        weight:
-          type: number
-        heartRate:
-          type: integer
-        bloodPressure:
-          $ref: '#/components/schemas/BloodPressure'
-    CheckIn:
-      type: object
-      required:
-      - checkInId
-      - patientId
-      - checkInDateTime
-      - checkInType
-      properties:
-        checkInId:
-          type: string
-          format: uuid
-        patientId:
-          type: string
-          format: uuid
-        checkInDateTime:
-          type: string
-          format: date-time
-          description: The check-in timestamp (ISO 8601 with a UTC offset).
-        checkInType:
-          type: string
-          enum:
-          - appointment
-          - walkin
-          description: Accepted values are appointment and walkin.
-        appointmentType:
-          type: string
-          enum:
-          - doctor
-          - nurse
-          - lab
-          description: Accepted values are doctor, nurse, and lab. Only required if checkInType is appointment.
-        checkOutDateTime:
-          type: string
-          format: date-time
-          description: The checkout timestamp. Will not appear if the patient is still checked in.
-        checkInDurationMinutes:
-          type: integer
-          description: The length of the visit in whole minutes (no decimals).
-        vitals:
-          allOf:
-          - $ref: '#/components/schemas/Vitals'
-          description: This object contains the patient’s weight in pounds, heart rate, and systolic and
-            diastolic blood pressure at the time of this visit. Only the vitals that have been recorded
-            are included.
-    Weight:
-      type: object
-      required:
-      - weight
-      properties:
-        weight:
-          type: number
-    HeartRate:
-      type: object
-      required:
-      - heartRate
-      properties:
-        heartRate:
-          type: integer
+          description: Diastolic blood pressure in whole mmHg (no decimals).
     Appointment:
       type: object
       required:
@@ -1191,19 +1656,17 @@ components:
         appointmentId:
           type: string
           format: uuid
+          description: A GUID that identifies an individual appointment.
         appointmentType:
-          type: string
-          enum:
-          - doctor
-          - nurse
-          - lab
-          description: Accepted values are doctor, nurse, and lab.
+          $ref: '#/components/schemas/AppointmentType'
         appointmentDateTime:
           type: string
           format: date-time
+          description: The appointment's date and time (ISO 8601 with a UTC offset).
         patientId:
           type: string
           format: uuid
+          description: A GUID that identifies a single patient.
     ScheduleDay:
       type: object
       required:
@@ -1215,10 +1678,13 @@ components:
         date:
           type: string
           format: date
+          description: YYYY-MM-DD format.
         dayOfWeek:
           type: string
+          description: The day of the week, such as Monday.
         scheduledEmployees:
           type: array
+          description: The employeeIds of the employees scheduled to work that day.
           items:
             type: string
             format: uuid
@@ -1244,13 +1710,9 @@ components:
         appointmentDateTime:
           type: string
           format: date-time
+          description: The appointment's date and time (ISO 8601 with a UTC offset).
         appointmentType:
-          type: string
-          enum:
-          - doctor
-          - nurse
-          - lab
-          description: Accepted values are doctor, nurse, and lab.
+          $ref: '#/components/schemas/AppointmentType'
     NewAppointmentResponse:
       type: object
       required:
@@ -1259,6 +1721,7 @@ components:
         appointmentId:
           type: string
           format: uuid
+          description: The new appointment's GUID.
     EmployeeSummary:
       type: object
       required:
@@ -1269,10 +1732,20 @@ components:
         employeeId:
           type: string
           format: uuid
+          description: A GUID that identifies an individual employee.
         firstName:
           type: string
         lastName:
           type: string
+    EmployeeList:
+      type: object
+      required:
+      - employees
+      properties:
+        employees:
+          type: array
+          items:
+            $ref: '#/components/schemas/EmployeeSummary'
     Employee:
       type: object
       required:
@@ -1287,6 +1760,7 @@ components:
         employeeId:
           type: string
           format: uuid
+          description: A GUID that identifies an individual employee.
         firstName:
           type: string
         lastName:
@@ -1299,6 +1773,7 @@ components:
           - clerical
           - tech
           - other
+          description: Accepted values are doctor, nurse, clerical, tech, and other.
         email:
           type: string
         phoneNumber:
@@ -1308,15 +1783,7 @@ components:
         hireDate:
           type: string
           format: date
-    EmployeeList:
-      type: object
-      required:
-      - employees
-      properties:
-        employees:
-          type: array
-          items:
-            $ref: '#/components/schemas/EmployeeSummary'
+          description: YYYY-MM-DD format.
     EmployeeWorkDay:
       type: object
       required:
@@ -1327,10 +1794,13 @@ components:
         date:
           type: string
           format: date
+          description: YYYY-MM-DD format.
         dayOfWeek:
           type: string
+          description: The day of the week, such as Tuesday.
         workingHours:
           type: string
+          description: The employee's working hours that day, such as 8:00 AM - 5:00 PM.
     WorkSchedule:
       type: object
       required:
@@ -1349,6 +1819,7 @@ components:
               employeeId:
                 type: string
                 format: uuid
+                description: A GUID that identifies an individual employee.
               firstName:
                 type: string
               lastName:
