@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
+<meta name="description" content="Technical writer and editor with 14 years of software documentation experience: API references, release notes, user guides, and single-source help systems.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Derek Carttar — Technical Writing Portfolio">
+<meta property="og:description" content="Technical writer and editor with 14 years of software documentation experience: API references, release notes, user guides, and single-source help systems.">
+<meta property="og:url" content="https://lod-osh.github.io/">
 <title>Derek Carttar — Technical Writing Portfolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -126,11 +131,9 @@
   nav, .bg-cream, .bg-dark { border-color: var(--border); }
   nav { border-bottom-color: #25382B; }
   nav .wrap > div:first-child { font-family: var(--mono); letter-spacing: -0.02em; }
-  nav .wrap > div:first-child::before { content: '> '; color: var(--accent); }
   nav a, .dropdown summary { font-family: var(--mono); font-weight: 500; font-size: clamp(12px, 1.8vw, 13.5px); }
   nav a:hover { color: var(--accent); }
   .kicker { font-family: var(--mono); font-weight: 500; letter-spacing: 0.02em; text-transform: none; font-size: clamp(12px, 2vw, 14px); }
-  .kicker::before { content: '$ '; color: var(--muted); }
   h1.hero-name, .section h2 { font-family: var(--mono); font-weight: 700; letter-spacing: -0.02em; }
   details.dd > summary { font-family: var(--mono); font-weight: 600; letter-spacing: -0.01em; }
   details.dd-top > summary { font-size: clamp(17px, 2.8vw, 20px); }
@@ -177,7 +180,7 @@
     <a href="mailto:dbcarttar@gmail.com" class="btn btn-dark">dbcarttar@gmail.com</a>
     <a href="resume.pdf" download class="btn btn-outline">Download Resume (PDF)</a>
   </div>
-  <div style="font-size: clamp(13px, 2vw, 15px); color: var(--muted);">McCrory, AR &nbsp;·&nbsp; Open to remote &nbsp;·&nbsp; <a href="https://www.linkedin.com/in/derek-carttar-0bb67237" target="_blank" rel="noopener">LinkedIn</a></div>
+  <div style="font-size: clamp(13px, 2vw, 15px); color: var(--muted);">McCrory, AR &nbsp;·&nbsp; Open to remote or relocation &nbsp;·&nbsp; <a href="https://www.linkedin.com/in/derek-carttar-0bb67237" target="_blank" rel="noopener">LinkedIn</a></div>
 </div>
 
 <div class="bg-cream">
@@ -211,8 +214,8 @@
       <li>Documented API and product releases, working directly in development environments and coordinating closely with developers and QA testers to verify accuracy before publication. Products: Ignite Membership &amp; Operations, DataTrak (the legacy Club Reporting System), Employee Portal, Online Join/MYiclubonline, Ignite Engagement, and the Ignite API. Covered the majority of documentation output as the Documentation Team shrank from 3 to 2 people.</li>
       <li>Authored and maintained Swagger/OpenAPI documentation for the company's API products, covering 30+ endpoints, many of which developers changed over time to meet client expectations.</li>
       <li>Maintained the company's primary help system in MadCap Flare, integrating and merging content contributions from other technical writers on the team.</li>
-      <li>Supplemented MadCap Flare with scripts that catch ghost links and other errors and speed up publishing.</li>
-      <li>Established and enforced style guides and documentation templates for both the Documentation team and a separate API team.</li>
+      <li>Supplemented MadCap Flare with scripts that catch ghost links and other errors and speed up publishing, saving about 50 hours a month.</li>
+      <li>Established and enforced style guides and documentation templates for the Documentation team, and edited API error messages and field descriptions for a separate API team.</li>
       <li>Helped build and maintain a tiered knowledge base for Technical Support and Training teams, maintaining separate internal, client-facing, and third-party vendor content versions to control access appropriately.</li>
       <li>Partnered closely with the Technical Support team to keep content accurate and current, including hardware and networking documents, troubleshooting guides, and other content for Technical Support and Client Implementation, so Client Success Managers and support staff had timely access to needed information.</li>
       <li>Edited and quality-reviewed documentation produced by other technical writers prior to publication.</li>
@@ -223,7 +226,7 @@
         </div>
       </details>
       <details class="dd">
-        <summary><span class="dd-title"><span>Technical Writer III</span><span class="dd-meta">August 2012 – May 2022</span><span class="dd-meta">ABC Financial Services — Little Rock, Arkansas</span></span></summary>
+        <summary><span class="dd-title"><span>Technical Writer I–II</span><span class="dd-meta">August 2012 – May 2022</span><span class="dd-meta">ABC Financial Services — Little Rock, Arkansas</span></span></summary>
         <div class="dd-body">
     <ul style="font-size: clamp(15px, 2.4vw, 17px); color: var(--lede);">
       <li>Built foundational experience with the company's documentation systems and processes over a decade, including the core MadCap Flare help project and early API documentation practices that continued in the Senior Technical Editor role.</li>
@@ -232,7 +235,7 @@
         </div>
       </details>
       <details class="dd">
-        <summary><span class="dd-title"><span>Website Coordinator</span><span class="dd-meta">March 2012 – October 2012</span><span class="dd-meta">Arkansas STEM Coalition — Little Rock Metropolitan Area</span></span></summary>
+        <summary><span class="dd-title"><span>Website Coordinator (Internship)</span><span class="dd-meta">March 2012 – October 2012</span><span class="dd-meta">Arkansas STEM Coalition — Little Rock Metropolitan Area</span></span></summary>
         <div class="dd-body">
     <ul style="font-size: clamp(15px, 2.4vw, 17px); color: var(--lede);">
       <li>Managed web content optimization and documentation for the organization's public-facing site.</li>
@@ -399,6 +402,7 @@
 <p>This is a simplified system that does not include all endpoints that would be necessary in running a business. I have omitted billing-related and treatment-related endpoints, for example. The DOMS system focuses primarily on identifying, scheduling, and checking patients in and out.</p>
 <p>Each endpoint lists the status codes it can return. Every error response uses the body shown in the <a href="#api-basics">API Basics</a> section above: <code>{"errorCode": "PATIENT_NOT_FOUND", "message": "No patient was found with that patient-id."}</code></p>
 <p class="api-note">NOTE: The line breaks that appear in the request and response bodies below exist to make the fields more readable. They do not affect the content.</p>
+<p>Interactive reference: <a href="api-reference.html">OpenAPI specification for the DOMS API</a>.</p>
 <p>The following endpoints have been created to interact with the system:</p>
 <details class="dd dd-sub" id="ep-get-patients">
 <summary><span><span class="m get">GET</span>Patients</span></summary>
@@ -814,6 +818,25 @@
 <p><strong>Status codes:</strong> 200 OK.</p>
 </div>
 </details>
+<details class="dd dd-sub" id="ep-get-employee">
+<summary><span><span class="m get">GET</span>Employee</span></summary>
+<div class="dd-body">
+<p>[your description]</p>
+<p class="ex"><code>Ex: GET /employees/{employee-id}.</code></p>
+<p><strong>Path parameters:</strong> employee-id.</p>
+<p class="api-label">Response body:</p>
+<pre><code>{
+"employeeId": "string (GUID)",
+"firstName": "string",
+"lastName": "string",
+"job": "string (doctor, nurse, clerical, tech, or other)",
+"email": "string",
+"phoneNumber": "string (10 digits)",
+"hireDate": "string (YYYY-MM-DD)"
+}</code></pre>
+<p><strong>Status codes:</strong> 200 OK, 404 Not Found.</p>
+</div>
+</details>
 </div>
 </details>
     </div>
@@ -965,7 +988,7 @@
   </div>
   <div class="skill-group">
     <div class="skill-label">Documentation and Authoring</div>
-    <div class="skill-list">MadCap Flare, MadCap Central, Structured Single-Sourcing, Knowledge Base Architecture, Style Guide and Template Development, Publishing Scripts (Link and Error Checking), Markdown</div>
+    <div class="skill-list">MadCap Flare, MadCap Central, Structured Single-Sourcing, Knowledge Base Architecture, Style Guide and Template Development, Publishing Scripts (JavaScript; Link and Error Checking), DITA/XML, HTML/CSS, Markdown</div>
   </div>
   <div class="skill-group">
     <div class="skill-label">Tools and Platforms</div>
