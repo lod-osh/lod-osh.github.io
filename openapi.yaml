@@ -84,7 +84,7 @@ paths:
                   patientId: 9b2e7c41-5d0a-4f3e-8a61-2c4d7e9f1a05
                   patientStatus: inactive
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: '#/components/responses/InvalidPatientStatus'
     post:
       tags:
       - Patients
@@ -1057,6 +1057,15 @@ components:
         format: uuid
       example: 2c8d4b6e-1f3a-4e5c-9b7d-0a2e4c6f8b1d
   responses:
+    InvalidPatientStatus:
+      description: The patient-status query parameter is not active, inactive, or all.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            errorCode: INVALID_PATIENT_STATUS
+            message: 'The patient status must be active, inactive, or all.'
     InvalidPhoneNumber:
       description: The request is invalid. For example, phoneNumber or emergencyContactNumber is not
         10 digits, a required field is missing, or a value uses the wrong format.
