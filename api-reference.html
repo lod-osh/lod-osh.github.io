@@ -3,17 +3,109 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>DOMS API Reference — Derek Carttar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css">
 <style>
-  body { margin: 0; background: #0A0F0C; font-family: 'Source Sans 3', system-ui, sans-serif; }
-  header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 14px clamp(16px, 4vw, 32px); border-bottom: 1px solid #1E2D23; }
-  header a { color: #4ADE80; text-decoration: none; font: 500 14px ui-monospace, Consolas, monospace; }
-  header a:hover { color: #86EFAC; }
-  header span { color: #D3E0D6; font-weight: 600; }
-  main { max-width: 1280px; margin: 24px auto; padding: 0 clamp(8px, 3vw, 24px); }
-  #swagger-ui { background: #fff; border-radius: 6px; padding-bottom: 16px; }
-  .swagger-ui .scheme-container { display: none; }
+  :root {
+    --bg: #0A0F0C; --text: #D3E0D6; --muted: #7E9486; --accent: #4ADE80; --accent-hover: #86EFAC;
+    --border: #1E2D23; --surface: #0D1610; --card: #101A14; --code: #060B08;
+    --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Source Sans 3', system-ui, sans-serif; overflow-x: hidden; }
+  header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 14px clamp(14px, 4vw, 32px); border-bottom: 1px solid #25382B; }
+  header span { font: 700 clamp(15px, 3.4vw, 18px)/1 var(--mono); letter-spacing: -0.02em; }
+  header a { color: var(--accent); text-decoration: none; font: 500 13.5px var(--mono); }
+  header a:hover { color: var(--accent-hover); }
+  main { max-width: 1280px; margin: 0 auto; padding: 8px clamp(0px, 3vw, 24px) 40px; }
+
+  /* Swagger UI dark theme */
+  .swagger-ui, .swagger-ui .info .title, .swagger-ui .info p, .swagger-ui .info li, .swagger-ui .info table,
+  .swagger-ui .opblock-description-wrapper p, .swagger-ui .opblock-external-docs-wrapper p, .swagger-ui .opblock-title_normal p,
+  .swagger-ui .response-col_description, .swagger-ui .response-col_status, .swagger-ui .parameter__name, .swagger-ui .parameter__type,
+  .swagger-ui .parameter__in, .swagger-ui table thead tr td, .swagger-ui table thead tr th, .swagger-ui .tab li, .swagger-ui label,
+  .swagger-ui .model, .swagger-ui .model-title, .swagger-ui .prop-type, .swagger-ui .opblock-tag, .swagger-ui .opblock-tag small,
+  .swagger-ui .opblock-section-header h4, .swagger-ui .opblock-section-header label, .swagger-ui .responses-inner h4, .swagger-ui .responses-inner h5,
+  .swagger-ui .servers > label, .swagger-ui section.models h4, .swagger-ui .markdown p, .swagger-ui .renderedMarkdown p, .swagger-ui .response-control-media-type__accept-message,
+  .swagger-ui .opblock .opblock-summary-description, .swagger-ui .opblock-summary-path, .swagger-ui .opblock-summary-path__deprecated,
+  .swagger-ui .parameter__name.required span, .swagger-ui table.model tbody tr td, .swagger-ui .model-box, .swagger-ui .btn { color: var(--text); }
+  .swagger-ui .wrapper { padding: 0 clamp(12px, 3vw, 20px); max-width: none; }
+  .swagger-ui .info { margin: 24px 0; }
+  .swagger-ui .info .title { font: 700 clamp(22px, 5vw, 30px)/1.2 var(--mono); letter-spacing: -0.02em; }
+  .swagger-ui .info .title small { background: var(--accent); color: #04110A; font-family: var(--mono); }
+  .swagger-ui .info a, .swagger-ui a { color: var(--accent); }
+  .swagger-ui .scheme-container { background: var(--surface); box-shadow: none; border-bottom: 1px solid var(--border); padding: 14px 0; margin: 0 0 16px; }
+  .swagger-ui select, .swagger-ui input[type=text], .swagger-ui textarea { background: var(--code); color: var(--text); border: 1px solid #22372A; border-radius: 4px; }
+  .swagger-ui .opblock-tag { border-bottom: 1px solid var(--border); font-family: var(--mono); font-size: clamp(16px, 3.6vw, 20px); }
+  .swagger-ui .opblock-tag:hover { background: rgba(74,222,128,0.05); }
+  .swagger-ui .opblock-tag small { color: var(--muted); font-family: 'Source Sans 3', sans-serif; }
+  .swagger-ui .expand-operation svg, .swagger-ui .opblock-tag svg, .swagger-ui .arrow, .swagger-ui .model-toggle:after { fill: var(--muted); }
+  .swagger-ui .opblock { background: var(--card); border: 1px solid var(--border); box-shadow: none; border-radius: 4px; }
+  .swagger-ui .opblock .opblock-summary { border-bottom: 0; }
+  .swagger-ui .opblock .opblock-summary-path { font-family: var(--mono); font-size: 14px; font-weight: 500; }
+  .swagger-ui .opblock .opblock-summary-description { font-size: 14px; }
+  .swagger-ui .opblock .opblock-summary-method { font-family: var(--mono); font-weight: 700; color: #04110A; text-shadow: none; border-radius: 3px; }
+  .swagger-ui .opblock.opblock-get { border-color: rgba(74,222,128,.45); background: rgba(74,222,128,.05); }
+  .swagger-ui .opblock.opblock-get .opblock-summary-method { background: #4ADE80; }
+  .swagger-ui .opblock.opblock-put { border-color: rgba(251,191,36,.45); background: rgba(251,191,36,.05); }
+  .swagger-ui .opblock.opblock-put .opblock-summary-method { background: #FBBF24; }
+  .swagger-ui .opblock.opblock-post { border-color: rgba(96,165,250,.45); background: rgba(96,165,250,.05); }
+  .swagger-ui .opblock.opblock-post .opblock-summary-method { background: #60A5FA; }
+  .swagger-ui .opblock.opblock-patch { border-color: rgba(196,181,253,.45); background: rgba(196,181,253,.05); }
+  .swagger-ui .opblock.opblock-patch .opblock-summary-method { background: #C4B5FD; }
+  .swagger-ui .opblock.opblock-delete { border-color: rgba(248,113,113,.45); background: rgba(248,113,113,.05); }
+  .swagger-ui .opblock.opblock-delete .opblock-summary-method { background: #F87171; }
+  .swagger-ui .opblock .opblock-section-header { background: rgba(0,0,0,0.25); box-shadow: none; }
+  .swagger-ui .opblock-body pre.microlight, .swagger-ui .highlight-code > .microlight { background: var(--code) !important; color: #B7F0CB !important; border: 1px solid #22372A; border-left: 3px solid var(--accent); border-radius: 4px; font-family: var(--mono); font-size: 12.5px; }
+  .swagger-ui .microlight span { color: #B7F0CB !important; }
+  .swagger-ui .responses-table .response-col_status { color: var(--text); }
+  .swagger-ui table thead tr td, .swagger-ui table thead tr th { border-bottom: 1px solid var(--border); }
+  .swagger-ui .parameter__name { font-family: var(--mono); font-size: 13.5px; }
+  .swagger-ui .parameter__name.required:after { color: #F87171; }
+  .swagger-ui .parameter__type, .swagger-ui .parameter__in { color: var(--muted); font-family: var(--mono); }
+  .swagger-ui .tab li button.tablinks { color: var(--text); background: none; }
+  .swagger-ui .tab li:first-of-type:after { background: var(--border); }
+  .swagger-ui section.models { border: 1px solid var(--border); }
+  .swagger-ui section.models.is-open h4 { border-bottom: 1px solid var(--border); }
+  .swagger-ui .model-box, .swagger-ui section.models .model-container { background: var(--surface); }
+  .swagger-ui .model .property.primitive, .swagger-ui .prop-format { color: var(--muted); }
+  .swagger-ui .opblock-description-wrapper p, .swagger-ui .opblock-external-docs-wrapper p, .swagger-ui .opblock-title_normal p { font-size: 15px; line-height: 1.55; }
+  .swagger-ui .markdown code, .swagger-ui .renderedMarkdown code { background: rgba(74,222,128,0.09); color: #B7F0CB; font-family: var(--mono); }
+
+  .swagger-ui .opblock-summary-path a, .swagger-ui .opblock-summary-path span, .swagger-ui a.nostyle, .swagger-ui .opblock-summary-path__deprecated { color: var(--text); }
+  .swagger-ui .opblock .opblock-section-header h4, .swagger-ui .opblock .opblock-section-header h4 span, .swagger-ui .opblock-title, .swagger-ui .opblock .opblock-section-header .opblock-title, .swagger-ui .tab li button, .swagger-ui .responses-inner h4, .swagger-ui .responses-inner h5 { color: var(--text); }
+  .swagger-ui .opblock .opblock-summary-description { opacity: 1; }
+
+  .swagger-ui .model-toggle:after { filter: invert(0.75); }
+  .swagger-ui section.models h4 { font-family: var(--mono); }
+
+  /* Narrow screens: use the full width */
+  @media (max-width: 640px) {
+    main { padding: 0 0 32px; }
+    .swagger-ui .wrapper { padding: 0 10px; }
+    .swagger-ui .opblock-tag { padding: 10px 4px; }
+    .swagger-ui .opblock { margin: 0 0 8px; }
+    .swagger-ui .opblock .opblock-summary { flex-wrap: wrap; padding: 6px; gap: 4px 8px; }
+    .swagger-ui .opblock .opblock-summary-path { flex: 1 1 0; min-width: 0; word-break: break-all; font-size: 12.5px; }
+    .swagger-ui .opblock .opblock-summary-description { flex: 1 0 100%; text-align: left; padding: 0 2px 2px; order: 5; }
+    .swagger-ui .opblock-body { padding: 0; }
+    .swagger-ui .opblock-description-wrapper, .swagger-ui .opblock-external-docs-wrapper, .swagger-ui .opblock-title_normal { padding: 10px; }
+    .swagger-ui .opblock .opblock-section-header { padding: 8px 10px; }
+    .swagger-ui .table-container { padding: 6px 10px 12px; }
+    .swagger-ui table.parameters thead, .swagger-ui table.responses-table thead { display: none; }
+    .swagger-ui table.parameters tr, .swagger-ui table.responses-table tr { display: block; border-top: 1px solid var(--border); padding: 8px 0; }
+    .swagger-ui table.parameters td, .swagger-ui table.responses-table td { display: block; width: 100% !important; padding: 2px 0 !important; box-sizing: border-box; }
+    .swagger-ui .parameters-col_description input[type=text], .swagger-ui .parameters-col_description select { width: 100%; max-width: 100%; box-sizing: border-box; }
+    .swagger-ui .responses-inner { padding: 8px 10px; }
+    .swagger-ui .opblock-body pre.microlight { overflow-x: auto; white-space: pre; font-size: 11.5px; }
+    .swagger-ui .scheme-container { padding: 10px 0; }
+    .swagger-ui .servers > label select { max-width: 100%; min-width: 0; width: 100%; }
+    .swagger-ui .info { margin: 16px 0; }
+  }
 </style>
 </head>
 <body>
