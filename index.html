@@ -416,7 +416,8 @@
 <pre><code>{
 "patients": [{
 "patientName": "string",
-"patientId": "string (GUID)"
+"patientId": "string (GUID)",
+"patientStatus": "string (active or inactive)"
 }]
 }</code></pre>
 <p><strong>Status codes:</strong> 200 OK, 400 Bad Request.</p>
@@ -477,7 +478,7 @@
 <details class="dd dd-sub" id="ep-patch-update-patient">
 <summary><span><span class="m patch">PATCH</span>Update Patient</span></summary>
 <div class="dd-body">
-<p>Changes one or multiple pieces of information on a single patient. This includes contact, demographic, and insurance information, but not medications, check-ins, or vital sign records. This can also be used to change a patient's status from current to former.</p>
+<p>Changes one or multiple pieces of information on a single patient. This includes contact, demographic, and insurance information, but not medications, check-ins, or vital sign records. This can also be used to change a patient's status from active to inactive.</p>
 <p class="ex"><code>Ex: PATCH /patients/{patient-id}.</code></p>
 <p class="api-label">Path parameters:</p>
 <p class="api-field"><code>patient-id</code>: A GUID that identifies a single patient.</p>
@@ -543,7 +544,7 @@
 <p class="api-field"><code>patient-id</code>: A GUID that identifies a single patient.</p>
 <p class="api-label">Query parameters:</p>
 <p class="api-field"><code>medication-name</code>: The name of the medication in lowercase. This query parameter is required for a DELETE Patient Medication request. For example: DELETE /patients/{patient-id}/medications?medication-name=metformin.</p>
-<p><strong>Status codes:</strong> 204 No Content, 404 Not Found.</p>
+<p><strong>Status codes:</strong> 204 No Content, 404 Not Found (no patient with that patient-id, or the patient has no medication with that name).</p>
 </div>
 </details>
 <details class="dd dd-sub" id="ep-post-new-patient">

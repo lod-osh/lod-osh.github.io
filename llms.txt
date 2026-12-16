@@ -13,5 +13,5 @@ The portfolio is a single page. Sections expand and collapse, and each link belo
 
 ## Contact
 
-- [LinkedIn](https://www.linkedin.com/in/derekcarttar-0bb67237)
+- [LinkedIn](https://www.linkedin.com/in/derek-carttar-0bb67237)
 - Email: dbcarttar@gmail.com
