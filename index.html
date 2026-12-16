@@ -214,7 +214,7 @@
       <li>Documented API and product releases, working directly in development environments and coordinating closely with developers and QA testers to verify accuracy before publication. Products: Ignite Membership &amp; Operations, DataTrak (the legacy Club Reporting System), Employee Portal, Online Join/MYiclubonline, Ignite Engagement, and the Ignite API. Covered the majority of documentation output as the Documentation Team shrank from 3 to 2 people.</li>
       <li>Authored and maintained Swagger/OpenAPI documentation for the company's API products, covering 30+ endpoints, many of which developers changed over time to meet client expectations.</li>
       <li>Maintained the company's primary help system in MadCap Flare, integrating and merging content contributions from other technical writers on the team.</li>
-      <li>Supplemented MadCap Flare with scripts that catch ghost links and other errors and speed up publishing, saving about 50 hours a month.</li>
+      <li>Supplemented MadCap Flare with scripts that catch ghost links and other errors and speed up publishing, saving about 50 hours over two months.</li>
       <li>Established and enforced style guides and documentation templates for the Documentation team, and edited API error messages and field descriptions for a separate API team.</li>
       <li>Helped build and maintain a tiered knowledge base for Technical Support and Training teams, maintaining separate internal, client-facing, and third-party vendor content versions to control access appropriately.</li>
       <li>Partnered closely with the Technical Support team to keep content accurate and current, including hardware and networking documents, troubleshooting guides, and other content for Technical Support and Client Implementation, so Client Success Managers and support staff had timely access to needed information.</li>
@@ -416,8 +416,7 @@
 <pre><code>{
 "patients": [{
 "patientName": "string",
-"patientId": "string (GUID)",
-"patientStatus": "string (active or inactive)"
+"patientId": "string (GUID)"
 }]
 }</code></pre>
 <p><strong>Status codes:</strong> 200 OK, 400 Bad Request.</p>
@@ -478,7 +477,7 @@
 <details class="dd dd-sub" id="ep-patch-update-patient">
 <summary><span><span class="m patch">PATCH</span>Update Patient</span></summary>
 <div class="dd-body">
-<p>Changes one or multiple pieces of information on a single patient. This includes contact, demographic, and insurance information, but not medications, check-ins, or vital sign records. This can also be used to change a patient's status from active to inactive.</p>
+<p>Changes one or multiple pieces of information on a single patient. This includes contact, demographic, and insurance information, but not medications, check-ins, or vital sign records. This can also be used to change a patient's status from current to former.</p>
 <p class="ex"><code>Ex: PATCH /patients/{patient-id}.</code></p>
 <p class="api-label">Path parameters:</p>
 <p class="api-field"><code>patient-id</code>: A GUID that identifies a single patient.</p>
@@ -544,7 +543,7 @@
 <p class="api-field"><code>patient-id</code>: A GUID that identifies a single patient.</p>
 <p class="api-label">Query parameters:</p>
 <p class="api-field"><code>medication-name</code>: The name of the medication in lowercase. This query parameter is required for a DELETE Patient Medication request. For example: DELETE /patients/{patient-id}/medications?medication-name=metformin.</p>
-<p><strong>Status codes:</strong> 204 No Content, 404 Not Found (no patient with that patient-id, or the patient has no medication with that name).</p>
+<p><strong>Status codes:</strong> 204 No Content, 404 Not Found.</p>
 </div>
 </details>
 <details class="dd dd-sub" id="ep-post-new-patient">
